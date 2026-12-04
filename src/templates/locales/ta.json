@@ -1,0 +1,22 @@
+{
+  "locale": "ta",
+  "app_name": "WealthBridge",
+  "events": {
+    "TXNX-001": {
+      "sms": "{{stock_name}} வாங்கும் ஆணை முடிந்தது: {{qty}} பங்குகள் @ {{formatCurrency price 'INR'}}. மொத்தம்: {{formatCurrency total 'INR'}}. -{{app_name}}",
+      "email_subject": "ஆணை முடிந்தது: BUY {{qty}} {{stock_name}}",
+      "push_title": "வாங்கும் ஆணை முடிந்தது",
+      "push_body": "{{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}"
+    },
+    "RISK-001": {
+      "sms": "மார்ஜின் கால்: {{formatCurrency shortfall_amount 'INR'}} பற்றாக்குறை. கடைசி நேரம்: {{formatDate deadline timezone}}. -{{app_name}}",
+      "push_title": "அவசர மார்ஜின் கால்",
+      "push_body": "{{formatCurrency shortfall_amount 'INR'}} பற்றாக்குறை. உடனே நிதி சேர்க்கவும்."
+    },
+    "SIPX-001": {
+      "sms": "SIP நினைவூட்டல்: {{fund_name}} {{due_date}} அன்று {{formatCurrency amount 'INR'}} செலுத்த வேண்டும். -{{app_name}}",
+      "push_title": "SIP நினைவூட்டல்: {{due_date}}",
+      "push_body": "{{formatCurrency amount 'INR'}} - {{fund_name}}"
+    }
+  }
+}

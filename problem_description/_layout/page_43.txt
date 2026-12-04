@@ -1,0 +1,48 @@
+PART D: 15-DAY PROJECT METHODOLOGY & DELIVERABLES
+
+Day 1 - Project Setup & Architecture Design:
+
+Task:
+    ●    Create PRIVATE GitHub repository: BE-6B-NotificationEngine-[YourName]
+    ●    Initialise  Node.js/TypeScript       project   with   strict  TypeScript     configuration     (strict:  true,
+         noImplicitAny: true)
+
+    ●    Set up project structure: src/, tests/, docs/, config/, scripts/, migrations/
+
+    ●    Configure ESLint with @typescript-eslint/recommended and Prettier
+
+    ●    Set up   Docker    Compose with:       PostgreSQL       15, Redis 7,    Kafka (Confluent),       RabbitMQ
+         3.12
+    ●    Create .env.example with all required environment variables (NEVER commit .env)
+
+    ●    Write initial README.md with project overview and architecture decision records
+
+    ●    Create docs/architecture.md with: system context diagram, container diagram, component
+         diagram (C4 model)
+
+    ●    Document technology choices with justification for each decision
+
+    ●    Design the event processing pipeline from ingestion to delivery
+    ●    Define API contracts for all internal services using OpenAPI 3.0 specification
+
+    ●    Create docs/event-taxonomy.yaml with all 25+ event type definitions
+
+Deliverable:
+    ●    Git commit: 'feat: initial project setup with Docker Compose and architecture docs'
+
+    ●    Working Docker Compose that starts all infrastructure services
+
+    ●    Architecture design document with diagrams
+
+    ●    Event taxonomy YAML with all 25+ event definitions
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 43

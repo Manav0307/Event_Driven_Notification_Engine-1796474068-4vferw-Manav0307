@@ -1,0 +1,48 @@
+SECTION B2: ARCHITECTURE CHALLENGE BOARD
+
+B2.1 Challenge 1: The Market Crash Scenario
+Simulate a market crash where Nifty drops 8% in 30 minutes. Your system must handle:
+    ●    450,000 price alert notifications triggered simultaneously
+
+    ●    28,000 margin call notifications with < 10 second delivery requirement
+
+    ●    3,200 position squared-off notifications
+
+    ●    All  while   maintaining     zero   DND violations and         respecting   quiet hours for     non-critical
+         events
+Document     how your      architecture   handles this burst without message loss, priority inversion, or
+cascading failure.
+
+B2.2 Challenge 2: The Provider Outage
+Your primary SMS provider (MSG91) goes down at 10:15 AM during a trading session. 35,000
+SMS notifications are queued. Your system must:
+    ●    Detect the outage within 30 seconds via circuit breaker pattern
+
+    ●    Failover to the secondary SMS provider (Twilio) without message duplication
+
+    ●    Reroute non-critical SMS to WhatsApp as a fallback channel
+
+    ●    Alert operations team via a separate alerting channel
+
+    ●    Resume MSG91 traffic once health check passes, without double-sending
+
+B2.3 Challenge 3: The Compliance Audit
+TRAI auditors request a report showing every SMS sent in the last 90 days, with proof that DND
+status was checked before each send. Your system must produce:
+    ●    Audit trail for every notification showing DND check timestamp and result
+
+    ●    Consent records for every user who received promotional messages
+
+    ●    Delivery receipts with timestamps proving margin calls were sent within SEBI timelines
+
+    ●    Complete notification state history for any given notification ID
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 28

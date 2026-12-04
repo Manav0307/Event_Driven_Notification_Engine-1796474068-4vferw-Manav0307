@@ -1,0 +1,48 @@
+       { "status": "CREATED", "timestamp":
+   "2025-03-19T10:15:23.512Z", "actor": "event_ingestion" },
+       { "status": "ENRICHED", "timestamp":
+   "2025-03-19T10:15:23.534Z", "actor": "enrichment_worker" },
+       { "status": "ROUTED", "timestamp":
+   "2025-03-19T10:15:23.548Z", "actor": "routing_engine",
+   "metadata": { "channels_selected": ["sms", "push", "in_app"] }
+   },
+       { "status": "QUEUED", "timestamp":
+   "2025-03-19T10:15:23.556Z", "actor": "rabbitmq_publisher" },
+       { "status": "SENT", "timestamp":
+   "2025-03-19T10:15:24.012Z", "actor": "sms_delivery_worker",
+   "metadata": { "provider": "msg91", "external_id":
+   "msg91_5f6g7h8i9j0k" } },
+       { "status": "DELIVERED", "timestamp":
+   "2025-03-19T10:15:27.891Z", "actor": "dlr_webhook_handler",
+   "metadata": { "dlr_status": "DELIVRD" } }
+     ],
+     "compliance": {
+       "dnd_checked": true,
+       "dnd_check_timestamp": "2025-03-19T10:15:23.990Z",
+       "dnd_result": "NOT_REGISTERED",
+       "classification": "TRANSACTIONAL",
+       "regulatory_override": true,
+       "frequency_cap_checked": true,
+       "frequency_cap_result": "WITHIN_LIMITS"
+     },
+     "cost_paisa": 18,
+     "created_at": "2025-03-19T10:15:23.512Z",
+     "delivered_at": "2025-03-19T10:15:27.891Z",
+     "latency_ms": 4379
+   }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 66

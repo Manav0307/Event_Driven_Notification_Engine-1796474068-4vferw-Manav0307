@@ -1,0 +1,44 @@
+     "category_preferences": [
+       {
+         "category": "TXNX",
+         "channels": { "sms": true, "email": true, "push": true,
+   "whatsapp": false, "in_app": true },
+         "digest_mode": "immediate"
+       },
+       {
+         "category": "MKTX",
+         "channels": { "sms": false, "email": true, "push": true,
+   "whatsapp": false, "in_app": true },
+         "digest_mode": "daily"
+       },
+       {
+         "category": "SIPX",
+         "channels": { "sms": true, "email": true, "push": true,
+   "whatsapp": true, "in_app": true },
+         "digest_mode": "immediate"
+       }
+     ],
+     "regulatory_overrides": [
+       { "event_type": "RISK-001", "channels": ["sms", "push"],
+   "cannot_disable": true },
+       { "event_type": "RISK-002", "channels": ["sms", "push",
+   "email"], "cannot_disable": true },
+       { "event_type": "REGX-001", "channels": ["sms", "email"],
+   "cannot_disable": true }
+     ],
+     "updated_at": "2025-03-15T14:22:00.000Z"
+   }
+
+
+PUT /api/v1/users/:userId/preferences
+Request Body:
+   {
+     "category": "MKTX",
+     "channels": { "sms": false, "email": false, "push": true,
+   "whatsapp": false, "in_app": true },
+     "digest_mode": "daily"
+   }
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 63

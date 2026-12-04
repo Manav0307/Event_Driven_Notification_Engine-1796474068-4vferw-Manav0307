@@ -1,0 +1,45 @@
+SECTION A4: TEMPLATE ENGINE & PERSONALISATION
+
+A4.1 Template Architecture
+The  template  engine  is the  bridge  between   raw  event data  and  user-facing messages.   It must
+support:
+   ●   Handlebars/Mustache-style variable interpolation for dynamic content injection
+
+   ●   Conditional   rendering  based   on event  attributes (e.g., show   P&L   only  if user has  the
+       holding)
+
+   ●   Localisation   with  i18n  support  for  at minimum     English,  Hindi,  Marathi,  Tamil,  and
+       Telugu
+
+   ●   Channel-specific    formatting   (160-char   SMS    vs.  rich HTML     email   vs. JSON    push
+       payload)
+
+   ●   Template versioning with A/B testing capability
+
+   ●   Fallback chains: if a localised template is missing, fall back to English
+
+A4.2 Template Schema Design
+Each template must be defined as a configuration object, not hardcoded:
+   {
+     "template_id": "TXNX-001-v2",
+     "event_type": "TXNX-001",
+     "version": 2,
+     "channels": {
+       "sms": {
+         "body": "{{stock_name}} BUY executed: {{qty}} shares @
+   {{price}}. Total: {{total}}. Portfolio: {{portfolio_value}}.
+   -{{app_name}}",
+         "max_length": 160,
+         "sender_id": "ZTHETA"
+       },
+       "email": {
+         "subject": "Order Executed: {{qty}} {{stock_name}} @
+   {{price}}",
+         "html_template": "templates/txnx-001/email.hbs",
+         "text_fallback": "templates/txnx-001/email.txt"
+       },
+       "push": {
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 11

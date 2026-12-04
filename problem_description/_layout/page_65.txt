@@ -1,0 +1,45 @@
+     },
+     "by_priority": {
+       "CRITICAL": { "sent": 156000, "delivered": 155844, "rate":
+   0.9990, "p99_latency_ms": 4200 },
+       "HIGH": { "sent": 5890000, "delivered": 5654400, "rate":
+   0.9600, "p99_latency_ms": 12500 },
+       "MEDIUM": { "sent": 4560000, "delivered": 4286400, "rate":
+   0.9400, "p99_latency_ms": 45000 },
+       "LOW": { "sent": 4217456, "delivered": 4060248, "rate":
+   0.9627, "p99_latency_ms": 180000 }
+     },
+     "frequency_cap_hits": { "total": 234567,
+   "percentage_of_users_hitting_cap": 0.12 },
+     "dnd_blocks": { "total": 89234, "promotional_blocked":
+   87891, "transactional_blocked": 0 },
+     "cost_summary": { "total_inr": 423567,
+   "per_notification_avg_paisa": 2.86 }
+   }
+
+Notification Status API
+
+GET /api/v1/notifications/:notificationId
+Response (200 OK):
+   {
+     "notification_id":
+   "ntf_98765432-abcd-1234-ef56-789012345678",
+     "event_type": "RISK-001",
+     "user_id": "usr_a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+     "channel": "sms",
+     "priority": 1,
+     "status": "DELIVERED",
+     "template_id": "RISK-001-v3",
+     "provider": "msg91",
+     "external_id": "msg91_5f6g7h8i9j0k",
+     "delivery_attempts": 1,
+     "rendered_content": {
+       "body": "MARGIN CALL: Shortfall of Rs 1,25,000. Deadline:
+   11:30 AM. Add funds or positions may be squared off at 12:00
+   PM. -WealthBridge"
+     },
+     "state_history": [
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 65

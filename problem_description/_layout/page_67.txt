@@ -1,0 +1,49 @@
+APPENDIX B: SEQUENCE DIAGRAMS FOR KEY FLOWS
+
+You   must    create   these   sequence    diagrams     in  your   docs/sequence-diagrams/         directory    using
+Mermaid or Draw.io. The descriptions below define exactly what each diagram must show.
+
+Critical Notification Flow (Margin Call)
+This diagram must trace the complete lifecycle of a RISK-001 (Margin Call Warning) event from
+the trading engine to user delivery:
+
+    ●    Margin Engine → publishes RISK-001 event to Kafka topic 'notification-critical'
+
+    ●    Critical  Consumer      Group    →   picks   up event    within   <  100ms (dedicated       consumer,    not
+         shared)
+
+    ●    Enrichment     Service →     resolves user context from Redis cache (name, phone, language,
+         timezone, preferences)
+
+    ●    DND    Service → checks DND status; RISK-001 is TRANSACTIONAL, bypasses DND
+         even if registered
+
+    ●    Frequency     Cap   Service    →   checks   caps;   CRITICAL       events    bypass   all frequency     caps
+         (audit log entry created)
+
+    ●    Routing    Engine     →    regulatory    override:    RISK-001      MUST       use  SMS     +   Push;   user
+         preferences cannot disable these
+
+    ●    Template    Engine    →    renders   personalised content      in  user's  language    (e.g., Hindi for    hi
+         locale users)
+
+    ●    RabbitMQ → publishes to priority queue with priority=1 (highest) for each channel
+
+    ●    SMS Delivery Worker → sends via MSG91; if fails, circuit breaker checks → failover to
+         Twilio
+
+    ●    Push    Delivery     Worker      →    sends    via    FCM;     stores    notification    in   in-app    feed
+         simultaneously
+    ●    DLR    Webhook       →   MSG91/Twilio        calls  back   with   delivery    receipt;  state   updated    to
+         DELIVERED
+
+    ●    Analytics Service → records delivery latency, updates real-time counters
+
+Total end-to-end latency target for this flow: < 10 seconds from event to delivery confirmation.
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 67

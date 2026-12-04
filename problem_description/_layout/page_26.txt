@@ -1,0 +1,46 @@
+PART B: GAMIFIED SIMULATION BUSINESS CONCEPT
+
+Note on    the  Simulation Concept:        The gamified simulation concept presented              in  this section is
+provided    as a  reference framework. Students may choose to follow this concept or design their
+own    original   gamified     simulation     -  with   a   different   name,    structure,    narrative,   or   game
+mechanics - as long as it meets the assessment criteria outlined in Part F.
+
+
+
+SECTION B1: SIMULATION SCENARIO - “NOTIFY OR DIE”
+
+B1.1 The Crisis
+You are the newly appointed Back-End Lead at WealthBridge, a wealth management app serving
+4.2 million users. The app manages            ₹32,000 crore in assets and sends 2.1 million notifications
+daily across SMS, email, push, WhatsApp, and in-app channels.
+The board has called an emergency meeting. The metrics are alarming:
+    ●    23.4% opt-out rate (industry average: 8-12%) -the company is haemorrhaging users
+
+    ●    18.7%    of margin calls are delivered AFTER the auto-square-off deadline - causing ₹4.7
+         crore in customer losses last quarter
+
+    ●    Customer NPS has dropped from +42 to -8 in six months
+
+    ●    TRAI has issued a show-cause notice for 12,847 DND violations in the last 90 days, with
+         a potential fine of ₹50 lakh per violation
+
+    ●    The   current    monolithic     notification   system    crashes    during    market    volatility,  causing
+         100% notification blackout for 15-45 minutes
+    ●    SMS costs have ballooned to ₹18.3 lakh/month due to indiscriminate channel selection
+
+
+The  “Customer Retention Board” (your              evaluation panel) has given you 15 days to design and
+implement     a  replacement     system.    If you   fail, the  company      faces   regulatory    action, customer
+attrition, and potential licence revocation.
+B1.2 The Event Logs
+You   receive   the   following    production     data  dumps     for  analysis   (simulated    datasets   you   must
+create):
+    ●    notification_events.csv:       500,000     rows    of  the   last  30  days'   notification    events    with
+         event_type, user_id, channel, status, timestamps, and failure reasons
+
+    ●    user_complaints.csv:        15,000    user   complaint     records    categorised     by   complaint_type
+         (too_many, irrelevant, wrong_time, wrong_channel, missing_notification)
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 26

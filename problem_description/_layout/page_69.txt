@@ -1,0 +1,63 @@
+     ●    SMS Worker → sends single test request to MSG91; if success, transitions to CLOSED
+
+     ●    SMS Worker → if test fails, transitions back to OPEN for another 60-second period
+
+     ●    Idempotency        Service     →     ensures     messages      sent    during    failover    are   not   re-sent    when
+          primary recovers
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 69

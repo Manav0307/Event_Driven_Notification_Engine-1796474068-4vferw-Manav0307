@@ -1,0 +1,47 @@
+B2.4 Challenge 4: The Notification Storm
+A  bug in   the market     data feed    sends   500 duplicate      price alert events for      the  same stock in 10
+seconds. Without proper deduplication, 500 × 150,000 watching users = 75 million notifications.
+Your system must:
+    ●    Detect and deduplicate the burst within the ingestion layer using event fingerprinting
+
+    ●    Implement        idempotency         keys     based      on    (event_type        +    source_entity_id        +
+         timestamp_window)
+
+    ●    Ensure only ONE notification per             user per stock per       event window reaches the routing
+         stage
+
+    ●    Log   the   deduplication     event with metrics: events received,            events   deduplicated,     events
+         passed through
+
+    ●    Generate     an  automated     incident    report   for  the  data   team   showing     the  duplicate    event
+         pattern
+Document      the  exact   Redis    data  structures    and   TTL configurations you          use for   deduplication.
+Explain why your approach prevents both duplicate sends AND missed legitimate events.
+
+B2.5 Challenge 5: The Multi-Language Emergency
+RBI   announces      an  emergency      rate  hike   at  2:30   PM    on  a  Tuesday.    A   regulatory    notification
+(REGX-005) must be sent to all 4.2 million users within 4 hours. The catch: 42% of users prefer
+Hindi, 18% prefer Marathi, 12% prefer Tamil, 8% prefer Telugu, and 20% prefer English. Your
+system must:
+    ●    Render 4.2 million personalised notifications across 5 languages and 5 channels
+
+    ●    Prioritise delivery to users with active margin positions (they are most affected)
+
+    ●    Respect all frequency caps and quiet hours while still achieving 100% delivery within 4
+         hours
+    ●    Handle template rendering at scale without blocking the critical notification pipeline
+
+    ●    Track per-language delivery rates to ensure no language cohort is systematically delayed
+
+Calculate    the  throughput     requirements:      4.2M    notifications    / 4  hours   =   1,050,000    per   hour   =
+17,500   per  minute    =  292 per second sustained. Document               how    your architecture achieves this
+throughput.
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 29

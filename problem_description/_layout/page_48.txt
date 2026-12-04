@@ -1,0 +1,49 @@
+Day 8 - Delivery Routing & Failover Engine:
+
+Task:
+    ●    Implement the priority-weighted channel scoring model from Part A Section A3.2
+
+    ●    Build multi-channel fan-out for events requiring simultaneous delivery
+
+    ●    Add channel failover logic: if primary channel fails, route to next-best channel
+
+    ●    Implement delivery acknowledgement tracking with provider callbacks
+
+    ●    Implement circuit breaker pattern with three states: CLOSED, OPEN, HALF-OPEN
+
+    ●    Configure circuit breaker thresholds per provider (failure rate, response time)
+
+    ●    Build provider failover: MSG91 fails → Twilio; FCM fails → APNS
+    ●    Add idempotency checks to prevent duplicate delivery during failover
+
+    ●    Write failover simulation tests
+
+Deliverable:
+    ●    Git commit: 'feat: intelligent routing engine with failover and circuit breaking'
+
+    ●    Channel scoring and routing engine
+
+    ●    Provider failover with circuit breaker
+    ●    Failover simulation test suite
+
+Day 9 - Retry Strategy & Dead Letter Queue:
+
+Task:
+    ●    Implement exponential backoff retry worker with jitter as specified in Part A Section A9
+
+    ●    Configure priority-based retry policies (CRITICAL: 10 retries, LOW: 2 retries)
+
+    ●    Build retry scheduling using Redis sorted sets (ZADD with retry timestamp as score)
+
+    ●    Add retry budget monitoring to prevent retry storms
+    ●    Implement DLQ consumer that processes failed notifications after max retries
+
+    ●    Build DLQ dashboard API: list DLQ entries, filter by reason, manually retry or discard
+
+    ●    Add    automated      DLQ      classification:    categorise     failures   as   transient,    permanent,     or
+         configuration error
+
+    ●    Implement DLQ alerting: if DLQ depth exceeds threshold, alert operations
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 48

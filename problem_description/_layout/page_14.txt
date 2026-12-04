@@ -1,0 +1,44 @@
+SECTION A6: TRAI DND COMPLIANCE & FREQUENCY CAPPING
+
+A6.1 TRAI DND Registry Compliance
+India's Telecom Regulatory        Authority (TRAI)       mandates compliance with the National Do Not
+Call  (DND)     registry  for  all commercial     communications       sent via   SMS or    voice. Your system
+MUST implement:
+    ●   DND Registry Lookup: Before sending ANY SMS, check the user's DND status against
+        the scrubbing database. Maintain a local cache refreshed daily from the operator-provided
+        DND list.
+
+    ●   DND      Category      Classification:    TRAI      defines    seven    DND      preference     categories
+        (Banking/Insurance/Financial          Products,     Real   Estate,    Education,     Health,    Consumer
+        Goods,     Communication/Broadcasting,            Tourism).     Financial     notifications    fall  under
+        Category 1 (Banking/Insurance/Financial Products). Users who have opted into Category
+        1 can receive transactional AND promotional financial messages.
+    ●   Transactional      vs  Promotional:      Transactional     messages     (order   confirmations,     OTPs,
+        margin    calls)  are  generally   exempt     from   DND.    However,     promotional     messages     (SIP
+        step-up    suggestions,    new   fund   recommendations)       are  NOT    exempt.    Your   system   must
+        classify   each notification    as TRANSACTIONAL              or PROMOTIONAL            and   apply DND
+        filtering accordingly.
+    ●   Consent Management: Maintain explicit opt-in records with timestamps. For WhatsApp,
+        maintain    separate   opt-in  as per WhatsApp Business Policy.            For email, comply with the
+        Information Technology Act 2000 and its amendments regarding electronic consent.
+
+A6.2 Frequency Capping Engine
+Frequency    capping prevents notification fatigue - the primary driver of the 23% opt-out rate in
+the simulation scenario. Implement multi-dimensional capping:
+
+ Cap Dimension                 Limit                        Window                        Override
+                                                                                          Condition
+ Global per-user daily         Max 12                       Rolling 24 hours              CRITICAL events
+                               notifications/day                                          bypass
+ Per-channel daily             SMS: 5, Push: 8,             Rolling 24 hours              Regulatory
+                               Email: 3                                                   mandates bypass
+ Per-category hourly           Max 3 per                    Rolling 60 minutes            Margin calls always
+                               category/hour                                              sent
+ Cooldown between              Min 15 minutes gap           Per event type                Price alerts
+ same-type                                                                                configurable
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 14

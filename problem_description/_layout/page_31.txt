@@ -1,0 +1,49 @@
+B3.4 Bonus Challenges (Up to 100 Bonus Points)
+These are optional challenges for interns aiming for A+ scores:
+     ●    Implement      A/B testing for notification templates with statistical significance calculation
+          (25 bonus points)
+
+     ●    Build a notification preview API that lets users see exactly what they will receive before
+          opting in (25 bonus points)
+
+     ●    Implement      intelligent send-time         optimisation using        per-user     historical   engagement data
+          (25 bonus points)
+     ●    Build    a  real-time     WebSocket        dashboard      showing      live   notification     metrics     (25   bonus
+          points)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 31

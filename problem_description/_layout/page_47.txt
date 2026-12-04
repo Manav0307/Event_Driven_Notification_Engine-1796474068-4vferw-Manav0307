@@ -1,0 +1,49 @@
+    ●    Add CRITICAL event bypass logic with audit trail
+
+    ●    Write   comprehensive        tests  for  DND     and   frequency     capping     (minimum      25  test  cases
+         covering all edge cases)
+Deliverable:
+    ●    Git   commit:    'feat:  DND     compliance,      consent    management,       frequency     capping,    quiet
+         hours'
+
+    ●    DND lookup service with caching
+
+    ●    Frequency capping with Redis atomics
+
+    ●    Quiet hours enforcement
+    ●    Test suite with 25+ test cases
+
+Day 7 - Multi-Channel Delivery Providers:
+
+Task:
+    ●    Define the DeliveryProvider interface as specified in Part A Section A3.3
+
+    ●    Implement SMS provider (MSG91 sandbox or Twilio test mode)
+
+    ●    Implement email provider using Nodemailer with Ethereal test SMTP
+    ●    Add provider health check mechanism
+
+    ●    Implement push notification provider using FCM HTTP v1 API (test mode)
+
+    ●    Implement WhatsApp provider using WhatsApp Cloud API test mode
+
+    ●    Implement in-app notification provider using WebSocket (Socket.io)
+
+    ●    Add provider-level rate limiting and circuit breaking
+
+    ●    Write provider integration tests with mock servers
+Deliverable:
+    ●    Git commit: 'feat: multi-channel delivery providers with circuit breaking'
+
+    ●    5 delivery provider implementations (SMS, email, push, WhatsApp, in-app)
+
+    ●    Circuit breaker pattern implementation
+
+    ●    Integration tests for each provider
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 47

@@ -1,0 +1,50 @@
+ Anti-Pattern                   Description                                                  Consequence
+                                Sending every event as a notification without                23%+ opt-out rate,
+ The Fire Hose                  qualification or filtering. No distinction                   user fatigue, brand
+                                between informational and actionable events.                 damage
+ Synchronous                    Making delivery API calls synchronously in                   Cascading latency,
+ Delivery                       the event processing pipeline. A slow                        priority inversion,
+                                provider blocks all notifications.                           missed SLAs
+                                Processing CRITICAL and LOW priority                         Margin calls delayed
+ Shared Queue Hell              notifications in the same queue with same                    behind market
+                                consumers. Head-of-line blocking.                            updates
+                                Checking DND status at routing time                          DND violations,
+ Stale DND Cache                (minutes before send) instead of at dispatch                 regulatory fines, user
+                                time (milliseconds before send).                             complaints
+                                                                                             Slow iteration,
+ Template Monolith              Hardcoding notification content in application               inconsistent
+                                code. Changes require code deployment.                       messaging,
+                                                                                             deployment risk
+                                Retrying immediately and indefinitely without                Provider rate limiting,
+ Retry Storm                    backoff or cap. When a provider recovers, it                 double sends,
+                                gets hit with a thundering herd.                             extended outage
+                                Swallowing errors with catch blocks that only                Lost notifications,
+ Silent Failure                 log. No alerting, no DLQ, no retry.                          undetected failures,
+                                                                                             data inconsistency
+                                                                                             Hours spent
+ Log Blindness                  Logging without correlation IDs. Cannot trace                debugging, cannot
+                                a notification from ingestion to delivery.                   answer compliance
+                                                                                             queries
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 42

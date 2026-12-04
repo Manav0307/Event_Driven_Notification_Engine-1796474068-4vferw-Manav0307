@@ -1,0 +1,44 @@
+APPENDIX D: GLOSSARY OF TERMS
+
+
+ Term                              Definition
+                                   Advanced Message Queuing Protocol. The wire-level protocol
+ AMQP                              used by RabbitMQ for message exchange between producers and
+                                   consumers.
+ APNS                              Apple Push Notification Service. Apple's cloud service for sending
+                                   push notifications to iOS and macOS devices.
+                                   A flow control mechanism where a downstream consumer signals
+ Backpressure                      to an upstream producer to slow down when it cannot keep up
+                                   with the rate of incoming messages.
+                                   Block Range Index in PostgreSQL. A lightweight index type
+ BRIN Index                        optimised for naturally ordered data like timestamps. Ideal for
+                                   time-series notification tables.
+                                   A fault tolerance pattern with three states (CLOSED, OPEN,
+ Circuit Breaker                   HALF_OPEN) that prevents cascading failures by failing fast
+                                   when a downstream service is unhealthy.
+                                   A Kafka concept where multiple consumers in the same group
+ Consumer Group                    share partition assignments, enabling parallel processing of a
+                                   topic.
+                                   Command Query Responsibility Segregation. Separating write
+ CQRS                              operations (commands) from read operations (queries) to optimise
+                                   each independently.
+                                   Dead Letter Queue. A separate queue where messages that cannot
+ DLQ                               be processed after maximum retry attempts are stored for manual
+                                   investigation.
+ DLR                               Delivery Receipt. A callback from an SMS or messaging provider
+                                   confirming that a message was delivered to the recipient's device.
+                                   Do Not Disturb. In the TRAI context, refers to the National Do
+ DND                               Not Call Registry where users register to block unsolicited
+                                   commercial communications.
+                                   Event-Driven Architecture. A software design paradigm where the
+ EDA                               flow of the programme is determined by events rather than
+                                   sequential procedure calls.
+ Fan-out                           A messaging pattern where a single event is delivered to multiple
+                                   consumers or channels simultaneously.
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 73

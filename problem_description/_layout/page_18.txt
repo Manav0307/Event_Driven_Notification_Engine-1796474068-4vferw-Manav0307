@@ -1,0 +1,45 @@
+     from_status VARCHAR(20),
+     to_status VARCHAR(20) NOT NULL,
+     actor VARCHAR(50) NOT NULL, -- e.g., 'routing_engine',
+   'sms_provider', 'retry_worker'
+     metadata JSONB,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );
+   CREATE INDEX idx_nsl_notification ON
+   notification_state_log(notification_id);
+   CREATE INDEX idx_nsl_created ON
+   notification_state_log(created_at);
+
+   -- Dead Letter Queue
+   CREATE TABLE dead_letter_queue (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     notification_id UUID NOT NULL REFERENCES notifications(id),
+     original_event JSONB NOT NULL,
+     failure_reason TEXT NOT NULL,
+     retry_count INTEGER NOT NULL,
+     last_error TEXT,
+     resolved BOOLEAN DEFAULT FALSE,
+     resolved_by VARCHAR(50),
+     resolved_at TIMESTAMPTZ,
+     resolution_action VARCHAR(50), -- 'retried', 'discarded',
+   'manual_send'
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );
+
+
+A8.2 Indexing Strategy
+Proper indexing is critical for a system processing 2M+   notifications daily. Your schema must
+include:
+   ●   Composite index on (user_id, status, channel) for user notification queries
+   ●   Partial index  on  (status) WHERE    status IN  ('QUEUED',    'RETRYING')     for worker
+       queries
+
+   ●   BRIN index on created_at for time-range scans on the partitioned table
+
+   ●   GIN index on personalisation_data for JSONB queries
+
+   ●   Index on (event_type, created_at) for analytics aggregations
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 18

@@ -1,0 +1,49 @@
+Non-Critical Notification Flow with Frequency Capping
+This diagram must show a MKTX-003 (Market Open) event that gets frequency-capped:
+
+    ●    Market Data Feed → publishes MKTX-003 event to Kafka topic 'notification-events'
+
+    ●    Standard Consumer Group → picks up event (shared consumer group, lower priority)
+
+    ●    Enrichment     Service    →   resolves user     context;   user has   already received      8 notifications
+         today
+
+    ●    Frequency     Cap    Service   →    global   daily   cap  is  12;  user  is  at 8;  ALLOW       but   reduce
+         remaining budget
+
+    ●    Frequency     Cap Service     → per-category hourly cap is           3; user received 3 MKTX in last
+         hour; BLOCK
+
+    ●    State Machine → transition to CAPPED status; record cap reason and scheduled delivery
+         time
+
+    ●    Quiet   Hours Check      → if within quiet hours, queue for morning digest; otherwise queue
+         for next hour window
+
+    ●    Digest Aggregator → if user has 3+ capped notifications, batch into a single digest push
+         notification
+
+Document how your system handles the race condition where a CRITICAL event arrives while a
+non-critical event is being frequency-cap evaluated.
+
+Provider Failover Sequence
+This  diagram     must   show the circuit breaker        and  failover mechanism        during an SMS        provider
+outage:
+
+    ●    SMS Worker → attempts delivery via MSG91; receives 503 Service Unavailable
+
+    ●    Circuit Breaker → increments failure counter; threshold is 5 failures in 60 seconds
+    ●    SMS Worker → retry with exponential backoff (1s, 2s, 4s); MSG91 still returning 503
+
+    ●    Circuit Breaker → failure count reaches 5; transitions from CLOSED to OPEN state
+
+    ●    Alert Service → sends alert to operations channel: 'MSG91 circuit breaker OPEN'
+
+    ●    SMS     Worker     →    all new    SMS     requests    automatically     routed    to  Twilio   (secondary
+         provider)
+
+    ●    Circuit Breaker → after 60-second OPEN period, transitions to HALF_OPEN
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 68

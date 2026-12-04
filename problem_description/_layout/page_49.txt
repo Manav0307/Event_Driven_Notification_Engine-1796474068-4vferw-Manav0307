@@ -1,0 +1,48 @@
+    ●    Write DLQ processing tests
+
+Deliverable:
+    ●    Git commit: 'feat: retry strategy with exponential backoff and DLQ processing'
+    ●    Retry worker with configurable policies
+
+    ●    DLQ processing pipeline with classification
+
+    ●    DLQ management API
+
+Day 10 - Analytics Pipeline:
+
+Task:
+    ●    Implement real-time counters using Redis: delivery counts, failure counts, latency
+         tracking per channel
+
+    ●    Build sliding window analytics for hourly/daily/weekly aggregations
+
+    ●    Add Prometheus-compatible metrics endpoint (/metrics) for monitoring integration
+
+    ●    Implement event-sourced analytics: derive all metrics from the notification_state_log
+
+    ●    Build analytics API endpoints: GET /analytics/delivery-rates, GET
+         /analytics/channel-performance, GET /analytics/opt-out-trends
+    ●    Implement time-series aggregation queries optimised with the BRIN indexes
+
+    ●    Add cost analytics: per-channel, per-event-type, per-user cost tracking
+
+    ●    Create mock dashboard data generation for simulation datasets
+
+Deliverable:
+    ●    Git commit: 'feat: real-time analytics pipeline with metrics and API'
+
+    ●    Real-time metrics with Redis
+    ●    Analytics API endpoints
+
+    ●    Prometheus-compatible metrics
+
+Day 11 - Load Testing & Performance Optimisation:
+
+Task:
+    ●    Set up k6 or Artillery for load testing
+
+    ●    Create load test scenarios: normal load (2M messages/day), peak load (10x), market crash
+         (20x)
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 49

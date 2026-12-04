@@ -1,0 +1,47 @@
+SECTION          C5:     GROWW’S            NOTIFICATION               PERSONALISATION                  ENGINE          -
+REDUCING OPT-OUTS FROM 18% TO 6%
+C5.1 Background
+Groww,      India’s   fastest-growing      investment      platform,     faced   a   notification    opt-out    rate  of
+approximately 18% in 2022. Their analysis revealed that the primary driver was not notification
+volume,    but  notification    irrelevance. Users investing only in mutual funds were receiving push
+notifications about stock price movements. Users with conservative risk profiles were receiving
+derivatives    trading   alerts.  The   one-size-fits-all    approach     was   driving   away the very users the
+platform wanted to retain.
+
+C5.2 Technical Solution
+Groww     implemented a three-tier personalisation strategy: first, behavioural segmentation based
+on  actual   user   activity   (trading   frequency,     product    usage,   session    patterns);   second,    explicit
+preference capture through an onboarding flow that asked users what notifications they wanted;
+third,   machine      learning-based       send-time      optimisation     that    delivered    notifications     when
+individual    users   were    most    likely   to  engage.    The    system    maintained     per-user    engagement
+profiles updated in real-time based on notification opens, clicks, and dismissals.
+
+C5.3 Architecture Patterns
+The   personalisation      engine   used    a  feature   store   (Redis)   that  maintained      pre-computed       user
+feature   vectors   including:     last 7-day    activity   pattern,  preferred    channels    (based    on  historical
+engagement),      preferred    notification   time   windows,      product    affinity  scores,   and   risk tolerance
+indicators. These features       were    computed     in batch    (daily) and updated       incrementally (on each
+user action). The routing engine queried the feature store at routing time (< 2ms latency) to make
+personalisation decisions.
+
+C5.4 Key Lessons
+    ●    Personalisation must go beyond "insert user name" - it means sending the RIGHT content
+         on the RIGHT channel at the RIGHT time
+
+    ●    Build   a feedback loop: track        which    notifications users engage with and use that data to
+         improve future routing
+    ●    Allow    users to   self-select notification     categories during onboarding, but also infer from
+         behaviour
+
+    ●    The   feature store pattern (pre-compute, cache in             Redis,   query at routing time) achieves
+         sub-millisecond personalisation at scale
+
+    ●    A/B    test  notification     strategies    before   rolling    out:   test  on   5%    of   users,   measure
+         engagement, then scale
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 37

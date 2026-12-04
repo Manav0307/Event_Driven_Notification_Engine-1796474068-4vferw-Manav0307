@@ -1,0 +1,45 @@
+SECTION A11: MONITORING & OBSERVABILITY
+
+A11.1 The Three Pillars of Observability
+For  a notification engine       processing    2M+     messages daily, observability is critical for detecting
+and diagnosing issues before they impact users. Your system must implement all three pillars:
+Pillar 1: Metrics (Prometheus-compatible)
+Expose a /metrics endpoint in Prometheus text format. Required metrics:
+    ●    notification_events_received_total (counter, labels: event_type, priority)
+
+    ●    notification_delivery_total (counter, labels: channel, provider, status)
+    ●    notification_delivery_latency_seconds (histogram, labels: channel, priority)
+
+    ●    notification_frequency_cap_hits_total (counter, labels: cap_type, event_type)
+
+    ●    notification_dnd_blocks_total (counter, labels: classification)
+
+    ●    notification_dlq_depth (gauge)
+
+    ●    notification_retry_total (counter, labels: attempt, provider)
+
+    ●    kafka_consumer_lag (gauge, labels: topic, partition, consumer_group)
+    ●    delivery_provider_circuit_state (gauge, labels: provider) — 0=CLOSED,
+         1=HALF_OPEN, 2=OPEN
+
+Pillar 2: Structured Logging
+Every    log   entry   must    be  a  JSON      object   with   at  minimum:       timestamp      (ISO    8601),   level
+(error/warn/info/debug),         message,       correlation_id       (traces     notification     across      services),
+service_name, and contextual fields relevant to the log event. Log volume management is critical
+at 2M+    daily messages — use DEBUG level only in development, INFO in staging, WARN in
+production.
+Pillar 3: Distributed Tracing
+Implement     correlation    IDs   that  follow    a notification from event        ingestion through       to delivery
+confirmation.     The correlation     ID   must   be:  generated at event ingestion (UUID v4), propagated
+through    Kafka    message     headers,    included     in  all log   entries   for  that  notification,    passed    to
+delivery   providers    where    supported,     and   stored in the notification       record for    end-to-end trace
+reconstruction.
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 22

@@ -1,0 +1,22 @@
+{
+  "locale": "mr",
+  "app_name": "WealthBridge",
+  "events": {
+    "TXNX-001": {
+      "sms": "{{stock_name}} खरेदी ऑर्डर पूर्ण: {{qty}} शेअर्स @ {{formatCurrency price 'INR'}}. एकूण: {{formatCurrency total 'INR'}}. -{{app_name}}",
+      "email_subject": "ऑर्डर पूर्ण: BUY {{qty}} {{stock_name}}",
+      "push_title": "खरेदी ऑर्डर पूर्ण",
+      "push_body": "{{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}"
+    },
+    "RISK-001": {
+      "sms": "मार्जिन कॉल: {{formatCurrency shortfall_amount 'INR'}} कमतरता. अंतिम वेळ: {{formatDate deadline timezone}}. -{{app_name}}",
+      "push_title": "तातडीचा मार्जिन कॉल",
+      "push_body": "{{formatCurrency shortfall_amount 'INR'}} कमतरता. त्वरित निधी भरा."
+    },
+    "SIPX-001": {
+      "sms": "SIP स्मरणपत्र: {{fund_name}} साठी {{due_date}} रोजी {{formatCurrency amount 'INR'}} देय. -{{app_name}}",
+      "push_title": "SIP देय: {{due_date}}",
+      "push_body": "{{formatCurrency amount 'INR'}} - {{fund_name}}"
+    }
+  }
+}

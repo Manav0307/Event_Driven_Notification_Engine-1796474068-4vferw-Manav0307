@@ -1,0 +1,42 @@
+PART A: TRAINING MATERIAL & LEARNING RESOURCES
+
+SECTION A1: EVENT DRIVEN ARCHITECTURE FUNDAMENTALS
+
+A1.1 What is Event-Driven Architecture (EDA)?
+Event-Driven Architecture is a software design paradigm in which the flow of the programme is
+determined     by events    - significant changes in state.       In the context of      a notification engine, an
+event could be a stock price crossing a threshold, a transaction being executed, or a margin call
+being   triggered.   Unlike    traditional   request-response      patterns,   EDA    decouples event      producers
+from   event    consumers,      enabling    asynchronous       processing,     horizontal    scalability,   and   fault
+tolerance.
+In  a   financial    services    context,    EDA     is  critical  because     financial    events   are   inherently
+asynchronous and time-sensitive. A margin call cannot wait for a synchronous API response - it
+must be processed immediately and delivered through the fastest available channel. Similarly, a
+price  alert  for  100,000     users  watching     the  same    stock  cannot    be  processed     sequentially;    the
+system must fan out notifications in parallel while maintaining delivery guarantees.
+A1.2 Core EDA Patterns for Notification Systems
+A. Event Sourcing
+Every   state change     is captured as an immutable event in an append-only log. For a notification
+engine, this means every notification request, delivery attempt, delivery confirmation, and failure
+is recorded.    This  provides    a complete     audit trail —     essential   for regulatory    compliance      under
+SEBI and TRAI regulations. Event sourcing also enables replay: if a channel provider was down
+and notifications were queued, the system can replay events to reconcile state after recovery.
+B. CQRS (Command Query Responsibility Segregation)
+Separate    the  write   model     (ingesting    events,   processing     notifications)    from    the  read   model
+(querying    delivery status, generating analytics). The write side processes high-throughput event
+ingestion    into  Kafka/RabbitMQ,         while    the  read   side   serves   dashboards     and   analytics    from
+denormalised      views    in  Redis    or   Elasticsearch.     This   separation    allows    each    side  to  scale
+independently     — the    write   side  during market hours when           event volume      spikes, the   read side
+when compliance teams run morning reports.
+C. Saga Pattern
+Multi-channel     delivery   is a distributed    transaction. Sending       a  margin call via SMS, email, and
+push simultaneously requires coordination. If the SMS fails, should the system retry immediately
+or  fall back    to  WhatsApp?       The   Saga   pattern   manages      this by   defining   a  sequence     of  local
+transactions    with  compensating       actions.   For  a  critical notification like    a  margin call,    the  saga
+might define:     attempt push notification →          if undelivered    after 30   seconds, attempt      SMS → if
+SMS fails, attempt WhatsApp → if all fail, escalate to manual call queue.
+
+
+
+
+ Strictly Private and Confidential - Not for Circulation                                                                          Page number: 3

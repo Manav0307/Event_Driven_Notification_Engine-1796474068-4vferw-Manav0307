@@ -1,0 +1,46 @@
+A11.2 Alerting Rules
+Define alerting thresholds for critical system health metrics:
+ Alert Name                              Condition                               Severity
+ HighDLQDepth                            DLQ depth > 100 for > 5                 CRITICAL - Page on-call
+                                         minutes                                 engineer
+ ProviderCircuitOpen                     Any provider circuit breaker            HIGH - Notify operations
+                                         in OPEN state                           channel
+ DeliveryLatencySpike                    P99 latency > 30 seconds for            CRITICAL - Page on-call
+                                         CRITICAL events                         engineer
+ HighFailureRate                         Delivery failure rate > 5% in           HIGH - Notify operations
+                                         10-minute window                        channel
+ KafkaConsumerLag                        Consumer lag > 10,000                   HIGH - Notify operations
+                                         messages for > 5 minutes                channel
+ FrequencyCapExhaustion                  > 50% of users hitting daily            MEDIUM - Review
+                                         cap                                     notification strategy
+ DNDViolationDetected                    Any DND violation detected              CRITICAL - Page on-call +
+                                                                                 notify compliance
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 23

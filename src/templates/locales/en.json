@@ -1,0 +1,256 @@
+{
+  "locale": "en",
+  "app_name": "WealthBridge",
+  "events": {
+    "TXNX-001": {
+      "sms": "{{stock_name}} BUY executed: {{qty}} shares @ {{formatCurrency price 'INR'}}. Total: {{formatCurrency total 'INR'}}. -{{app_name}}",
+      "email_subject": "Order Executed: BUY {{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "email_body": "Hi {{user_name}}, your BUY order for {{qty}} shares of {{stock_name}} at {{formatCurrency price 'INR'}} (Total: {{formatCurrency total 'INR'}}) is executed.{{#if portfolio_impact}} Portfolio impact: {{portfolio_impact}}.{{/if}}",
+      "push_title": "Buy Order Executed",
+      "push_body": "{{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "whatsapp_template": "order_executed_v2",
+      "in_app_title": "Buy Executed: {{stock_name}}",
+      "in_app_body": "Bought {{qty}} shares @ {{formatCurrency price 'INR'}}."
+    },
+    "TXNX-002": {
+      "sms": "{{stock_name}} SELL executed: {{qty}} @ {{formatCurrency price 'INR'}}. P&L: {{formatCurrency pnl 'INR'}}. -{{app_name}}",
+      "email_subject": "Order Executed: SELL {{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "email_body": "Hi {{user_name}}, your SELL order for {{qty}} shares of {{stock_name}} at {{formatCurrency price 'INR'}} is executed. Realised P&L: {{formatCurrency pnl 'INR'}}.{{#if tax_implication}} Tax note: {{tax_implication}}.{{/if}}",
+      "push_title": "Sell Order Executed",
+      "push_body": "{{qty}} {{stock_name}} sold @ {{formatCurrency price 'INR'}} (P&L: {{formatCurrency pnl 'INR'}})",
+      "whatsapp_template": "sell_executed_v1",
+      "in_app_title": "Sell Executed: {{stock_name}}",
+      "in_app_body": "Sold {{qty}} shares. P&L: {{formatCurrency pnl 'INR'}}."
+    },
+    "TXNX-003": {
+      "sms": "Order REJECTED for {{stock_name}}: {{reason_code}}. {{alternative_action}} -{{app_name}}",
+      "email_subject": "Order Rejected: {{stock_name}}",
+      "email_body": "Your order for {{stock_name}} was rejected ({{reason_code}}). Suggested action: {{alternative_action}}. Support: {{support_link}}",
+      "push_title": "Order Rejected",
+      "push_body": "{{stock_name}} rejected: {{reason_code}}",
+      "whatsapp_template": "order_rejected_v1",
+      "in_app_title": "Order Rejected: {{stock_name}}",
+      "in_app_body": "{{reason_code}} — {{alternative_action}}"
+    },
+    "TXNX-004": {
+      "sms": "Dividend of {{formatCurrency amount 'INR'}} from {{company}} credited to {{bank_account}}. -{{app_name}}",
+      "email_subject": "Dividend Credited: {{company}} ({{formatCurrency amount 'INR'}})",
+      "email_body": "Dividend of {{formatCurrency amount 'INR'}} from {{company}} (Record Date: {{record_date}}) has been credited to {{bank_account}}.",
+      "push_title": "Dividend Credited",
+      "push_body": "{{formatCurrency amount 'INR'}} from {{company}}",
+      "whatsapp_template": "dividend_credited_v1",
+      "in_app_title": "Dividend Credited",
+      "in_app_body": "{{company}} credited {{formatCurrency amount 'INR'}} to {{bank_account}}."
+    },
+    "TXNX-005": {
+      "sms": "Funds deposited: {{formatCurrency amount 'INR'}} via {{source}}. Available balance: {{formatCurrency available_balance 'INR'}}. -{{app_name}}",
+      "email_subject": "Funds Deposited: {{formatCurrency amount 'INR'}}",
+      "email_body": "{{formatCurrency amount 'INR'}} deposited via {{source}}. Your available balance is {{formatCurrency available_balance 'INR'}}.",
+      "push_title": "Funds Deposited",
+      "push_body": "{{formatCurrency amount 'INR'}} added via {{source}}",
+      "whatsapp_template": "funds_deposited_v1",
+      "in_app_title": "Funds Added",
+      "in_app_body": "{{formatCurrency amount 'INR'}} credited. Balance: {{formatCurrency available_balance 'INR'}}."
+    },
+    "RISK-001": {
+      "sms": "MARGIN CALL: Shortfall {{formatCurrency shortfall_amount 'INR'}}. Deadline {{formatDate deadline timezone}}. Auto square-off {{formatDate auto_square_off_time timezone}}. -{{app_name}}",
+      "email_subject": "URGENT: Margin Call Warning — Shortfall {{formatCurrency shortfall_amount 'INR'}}",
+      "email_body": "URGENT MARGIN CALL: Your account has a margin shortfall of {{formatCurrency shortfall_amount 'INR'}} (Current: {{formatCurrency current_margin 'INR'}}, Required: {{formatCurrency required_margin 'INR'}}). Add funds before {{formatDate deadline timezone}} to avoid auto square-off at {{formatDate auto_square_off_time timezone}}.",
+      "push_title": "URGENT: Margin Call Warning",
+      "push_body": "Shortfall {{formatCurrency shortfall_amount 'INR'}}. Add funds before {{formatDate deadline timezone}}.",
+      "whatsapp_template": "margin_call_v2",
+      "in_app_title": "Margin Call Warning",
+      "in_app_body": "Shortfall of {{formatCurrency shortfall_amount 'INR'}}. Deadline: {{formatDate deadline timezone}}."
+    },
+    "RISK-002": {
+      "sms": "CRITICAL MARGIN SHORTFALL: {{formatCurrency shortfall_amount 'INR'}}. {{action_required}}. Square-off: {{formatDate auto_square_off_time timezone}}. -{{app_name}}",
+      "email_subject": "CRITICAL: Margin Shortfall {{formatCurrency shortfall_amount 'INR'}}",
+      "email_body": "Immediate action required: Margin shortfall of {{formatCurrency shortfall_amount 'INR'}}. {{action_required}}. Auto square-off scheduled at {{formatDate auto_square_off_time timezone}}.",
+      "push_title": "CRITICAL: Margin Shortfall",
+      "push_body": "{{formatCurrency shortfall_amount 'INR'}} shortfall. Act immediately.",
+      "whatsapp_template": "margin_shortfall_v1",
+      "in_app_title": "Margin Shortfall Alert",
+      "in_app_body": "{{formatCurrency shortfall_amount 'INR'}} shortfall. Auto square-off: {{formatDate auto_square_off_time timezone}}."
+    },
+    "RISK-003": {
+      "sms": "POSITION SQUARED OFF: P&L impact {{formatCurrency pnl_impact 'INR'}}. Remaining positions: {{remaining_positions}}. -{{app_name}}",
+      "email_subject": "Position Squared Off Notification",
+      "email_body": "Positions were squared off due to margin requirements. P&L impact: {{formatCurrency pnl_impact 'INR'}}. Remaining open positions: {{remaining_positions}}.",
+      "push_title": "Positions Squared Off",
+      "push_body": "P&L impact {{formatCurrency pnl_impact 'INR'}}. Remaining: {{remaining_positions}}.",
+      "whatsapp_template": "position_squared_off_v1",
+      "in_app_title": "Positions Squared Off",
+      "in_app_body": "P&L impact: {{formatCurrency pnl_impact 'INR'}}."
+    },
+    "RISK-004": {
+      "sms": "Portfolio Risk Alert: {{risk_metric_breached}}. {{suggestion}} -{{app_name}}",
+      "email_subject": "Portfolio Risk Alert: {{risk_metric_breached}}",
+      "email_body": "Risk metric breached: {{risk_metric_breached}}. Suggestion: {{suggestion}}",
+      "push_title": "Portfolio Risk Alert",
+      "push_body": "{{risk_metric_breached}} — review portfolio",
+      "whatsapp_template": "portfolio_risk_v1",
+      "in_app_title": "Portfolio Risk Alert",
+      "in_app_body": "{{risk_metric_breached}}: {{suggestion}}"
+    },
+    "RISK-005": {
+      "sms": "Concentration Alert: {{over_concentrated_sector}} is {{allocation_pct}}% of portfolio. -{{app_name}}",
+      "email_subject": "Sector Concentration Alert: {{over_concentrated_sector}}",
+      "email_body": "Your portfolio has {{allocation_pct}}% allocation in {{over_concentrated_sector}}. Consider diversifying.",
+      "push_title": "Concentration Alert",
+      "push_body": "{{over_concentrated_sector}} at {{allocation_pct}}%",
+      "whatsapp_template": "concentration_alert_v1",
+      "in_app_title": "Concentration Alert",
+      "in_app_body": "{{over_concentrated_sector}} accounts for {{allocation_pct}}% of holdings."
+    },
+    "SIPX-001": {
+      "sms": "SIP Reminder: {{formatCurrency amount 'INR'}} due on {{due_date}} for {{fund_name}}. Balance: {{bank_balance_status}}. -{{app_name}}",
+      "email_subject": "Upcoming SIP Reminder: {{fund_name}}",
+      "email_body": "Your SIP of {{formatCurrency amount 'INR'}} for {{fund_name}} is due on {{due_date}}. Bank status: {{bank_balance_status}}.",
+      "push_title": "SIP Due on {{due_date}}",
+      "push_body": "{{formatCurrency amount 'INR'}} for {{fund_name}}",
+      "whatsapp_template": "sip_due_reminder_v1",
+      "in_app_title": "SIP Due Reminder",
+      "in_app_body": "{{fund_name}}: {{formatCurrency amount 'INR'}} on {{due_date}}."
+    },
+    "SIPX-002": {
+      "sms": "SIP Executed: {{fund_name}} — {{units_allotted}} units @ NAV {{formatCurrency nav 'INR'}}. Total: {{formatCurrency total_investment 'INR'}}. -{{app_name}}",
+      "email_subject": "SIP Executed: {{fund_name}}",
+      "email_body": "Your SIP in {{fund_name}} succeeded: {{units_allotted}} units allotted at NAV {{formatCurrency nav 'INR'}}. Total invested: {{formatCurrency total_investment 'INR'}}.",
+      "push_title": "SIP Executed",
+      "push_body": "{{fund_name}}: {{units_allotted}} units allotted",
+      "whatsapp_template": "sip_executed_v1",
+      "in_app_title": "SIP Executed",
+      "in_app_body": "{{units_allotted}} units allotted in {{fund_name}}."
+    },
+    "SIPX-003": {
+      "sms": "SIP Failed for {{fund_name}}: {{reason}}. Retry: {{retry_date}}. {{action_required}} -{{app_name}}",
+      "email_subject": "Action Required: SIP Failed for {{fund_name}}",
+      "email_body": "Your SIP for {{fund_name}} failed ({{reason}}). Next retry: {{retry_date}}. {{action_required}}",
+      "push_title": "SIP Failed",
+      "push_body": "{{fund_name}} failed: {{reason}}",
+      "whatsapp_template": "sip_failed_v1",
+      "in_app_title": "SIP Failed",
+      "in_app_body": "{{fund_name}} failed ({{reason}}). Retry on {{retry_date}}."
+    },
+    "SIPX-004": {
+      "sms": "SIP Step-Up: Increase {{formatCurrency current_amount 'INR'}} by {{formatCurrency suggested_increase 'INR'}}. {{goal_impact}} -{{app_name}}",
+      "email_subject": "Annual SIP Step-Up Suggestion",
+      "email_body": "Stepping up your SIP from {{formatCurrency current_amount 'INR'}} by {{formatCurrency suggested_increase 'INR'}} can help: {{goal_impact}}.",
+      "push_title": "Grow Faster with SIP Step-Up",
+      "push_body": "+{{formatCurrency suggested_increase 'INR'}}/mo: {{goal_impact}}",
+      "whatsapp_template": "sip_stepup_v1",
+      "in_app_title": "SIP Step-Up Idea",
+      "in_app_body": "Add {{formatCurrency suggested_increase 'INR'}}/mo: {{goal_impact}}"
+    },
+    "SIPX-005": {
+      "sms": "Goal Milestone: {{goal_name}} is {{percent_complete}}% complete! Projected completion: {{projected_completion}}. -{{app_name}}",
+      "email_subject": "Milestone Reached: {{goal_name}} ({{percent_complete}}%)",
+      "email_body": "Congratulations! Your goal {{goal_name}} is now {{percent_complete}}% complete. Projected completion: {{projected_completion}}.",
+      "push_title": "Goal Milestone Reached!",
+      "push_body": "{{goal_name}} is {{percent_complete}}% complete",
+      "whatsapp_template": "goal_milestone_v1",
+      "in_app_title": "Goal Milestone",
+      "in_app_body": "{{goal_name}} reached {{percent_complete}}%!"
+    },
+    "MKTX-001": {
+      "sms": "Price Alert: {{stock_name}} crossed {{direction}} {{formatCurrency target_price 'INR'}} (Current: {{formatCurrency current_price 'INR'}}). -{{app_name}}",
+      "email_subject": "Price Alert Triggered: {{stock_name}}",
+      "email_body": "{{stock_name}} moved {{direction}} your target of {{formatCurrency target_price 'INR'}}. Current price: {{formatCurrency current_price 'INR'}}.",
+      "push_title": "Price Alert: {{stock_name}}",
+      "push_body": "Now {{formatCurrency current_price 'INR'}} ({{direction}} {{formatCurrency target_price 'INR'}})",
+      "whatsapp_template": "price_alert_v1",
+      "in_app_title": "Price Alert: {{stock_name}}",
+      "in_app_body": "Current price {{formatCurrency current_price 'INR'}} (target {{formatCurrency target_price 'INR'}})."
+    },
+    "MKTX-002": {
+      "sms": "CIRCUIT BREAKER: {{stock_name}} hit {{circuit_level}}. Halt: {{trading_halt_duration}}. -{{app_name}}",
+      "email_subject": "Exchange Alert: Circuit Breaker on {{stock_name}}",
+      "email_body": "{{stock_name}} triggered {{circuit_level}}. Trading halt duration: {{trading_halt_duration}}.",
+      "push_title": "Circuit Breaker Hit: {{stock_name}}",
+      "push_body": "{{circuit_level}} — Halt {{trading_halt_duration}}",
+      "whatsapp_template": "circuit_breaker_v1",
+      "in_app_title": "Circuit Breaker: {{stock_name}}",
+      "in_app_body": "{{circuit_level}}, halt {{trading_halt_duration}}."
+    },
+    "MKTX-003": {
+      "sms": "Market {{market_session}}: {{index_levels}} (Overnight: {{overnight_change_pct}}%). -{{app_name}}",
+      "email_subject": "Market {{market_session}} Update",
+      "email_body": "Market {{market_session}}: {{index_levels}}. Overnight change: {{overnight_change_pct}}%.",
+      "push_title": "Market {{market_session}}",
+      "push_body": "{{index_levels}} ({{overnight_change_pct}}%)",
+      "whatsapp_template": "market_open_close_v1",
+      "in_app_title": "Market {{market_session}}",
+      "in_app_body": "{{index_levels}}"
+    },
+    "MKTX-004": {
+      "sms": "{{stock_name}} hit {{milestone_type}} at {{formatCurrency milestone_price 'INR'}} ({{holding_status}}). -{{app_name}}",
+      "email_subject": "52-Week Milestone: {{stock_name}}",
+      "email_body": "{{stock_name}} reached {{milestone_type}} at {{formatCurrency milestone_price 'INR'}}. Status: {{holding_status}}.",
+      "push_title": "{{stock_name}} {{milestone_type}}",
+      "push_body": "{{formatCurrency milestone_price 'INR'}} ({{holding_status}})",
+      "whatsapp_template": "milestone_52w_v1",
+      "in_app_title": "{{stock_name}} Milestone",
+      "in_app_body": "Hit {{milestone_type}} at {{formatCurrency milestone_price 'INR'}}."
+    },
+    "MKTX-005": {
+      "sms": "Earnings Alert: {{company}} announces results on {{announcement_date}} (Est EPS: {{expected_eps}}). -{{app_name}}",
+      "email_subject": "Upcoming Earnings: {{company}} on {{announcement_date}}",
+      "email_body": "{{company}} reports earnings on {{announcement_date}}. Expected EPS: {{expected_eps}} vs Historical EPS: {{historical_eps}}.",
+      "push_title": "Earnings: {{company}}",
+      "push_body": "{{announcement_date}} | Est EPS {{expected_eps}}",
+      "whatsapp_template": "earnings_v1",
+      "in_app_title": "Earnings: {{company}}",
+      "in_app_body": "Results on {{announcement_date}} (Est EPS {{expected_eps}})."
+    },
+    "REGX-001": {
+      "sms": "KYC Expiry Warning: Expires {{expiry_date}}. Submit docs at {{submission_link}} -{{app_name}}",
+      "email_subject": "SEBI Mandatory: KYC Expiring on {{expiry_date}}",
+      "email_body": "Your KYC expires on {{expiry_date}}. Please update immediately at {{submission_link}}.",
+      "push_title": "KYC Expiring {{expiry_date}}",
+      "push_body": "Complete KYC renewal to avoid trading freeze.",
+      "whatsapp_template": "kyc_expiry_v1",
+      "in_app_title": "KYC Renewal Required",
+      "in_app_body": "Expires {{expiry_date}}. Update via {{submission_link}}."
+    },
+    "REGX-002": {
+      "sms": "Nominee Reminder ({{nominee_status}}): Update before {{deadline}} at {{update_link}} -{{app_name}}",
+      "email_subject": "SEBI Reminder: Update Your Account Nominee",
+      "email_body": "Current nominee status: {{nominee_status}}. Please update before {{deadline}} at {{update_link}}.",
+      "push_title": "Update Account Nominee",
+      "push_body": "Status: {{nominee_status}}. Deadline: {{deadline}}",
+      "whatsapp_template": "nominee_reminder_v1",
+      "in_app_title": "Nominee Update Reminder",
+      "in_app_body": "Status: {{nominee_status}}. Deadline: {{deadline}}."
+    },
+    "REGX-003": {
+      "sms": "Contract note for {{trade_date}} generated: {{trade_summary}}. Check email. -{{app_name}}",
+      "email_subject": "Contract Note for Trade Date {{trade_date}}",
+      "email_body": "Your SEBI-mandated contract note for {{trade_date}} is ready ({{trade_summary}}). Download: {{pdf_attachment_url}}",
+      "push_title": "Contract Note Ready",
+      "push_body": "Trade date {{trade_date}} contract note emailed.",
+      "whatsapp_template": "contract_note_v1",
+      "in_app_title": "Contract Note Ready",
+      "in_app_body": "{{trade_date}}: {{trade_summary}}"
+    },
+    "REGX-004": {
+      "sms": "Tax Statement for {{period}} available: {{download_link}} -{{app_name}}",
+      "email_subject": "Tax Statement Ready: {{period}}",
+      "email_body": "Your tax statement for {{period}} is ready ({{key_figures}}). Download: {{download_link}}",
+      "push_title": "Tax Statement Available",
+      "push_body": "{{period}} statement ready to download",
+      "whatsapp_template": "tax_statement_v1",
+      "in_app_title": "Tax Statement Ready",
+      "in_app_body": "{{period}}: {{key_figures}}"
+    },
+    "REGX-005": {
+      "sms": "Regulatory Update (Effective {{effective_date}}): {{change_summary}} -{{app_name}}",
+      "email_subject": "Regulatory Policy Update Effective {{effective_date}}",
+      "email_body": "{{change_summary}}. Impact: {{user_impact}}. Effective date: {{effective_date}}.",
+      "push_title": "Regulatory Policy Update",
+      "push_body": "Effective {{effective_date}}: {{change_summary}}",
+      "whatsapp_template": "policy_change_v1",
+      "in_app_title": "Regulatory Update",
+      "in_app_body": "{{change_summary}} (Effective {{effective_date}})"
+    }
+  }
+}

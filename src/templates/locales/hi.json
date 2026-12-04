@@ -1,0 +1,53 @@
+{
+  "locale": "hi",
+  "app_name": "WealthBridge",
+  "events": {
+    "TXNX-001": {
+      "sms": "{{stock_name}} खरीद आदेश पूरा: {{qty}} शेयर @ {{formatCurrency price 'INR'}}. कुल: {{formatCurrency total 'INR'}}. -{{app_name}}",
+      "email_subject": "आदेश पूरा: BUY {{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "email_body": "नमस्ते {{user_name}}, {{stock_name}} के {{qty}} शेयर {{formatCurrency price 'INR'}} की दर से खरीदे गए (कुल: {{formatCurrency total 'INR'}}).",
+      "push_title": "खरीद आदेश पूरा हुआ",
+      "push_body": "{{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "in_app_title": "खरीद पूरी: {{stock_name}}",
+      "in_app_body": "{{qty}} शेयर {{formatCurrency price 'INR'}} पर खरीदे गए।"
+    },
+    "TXNX-002": {
+      "sms": "{{stock_name}} बिक्री पूरी: {{qty}} @ {{formatCurrency price 'INR'}}. लाभ/हानि: {{formatCurrency pnl 'INR'}}. -{{app_name}}",
+      "email_subject": "आदेश पूरा: SELL {{qty}} {{stock_name}}",
+      "email_body": "नमस्ते {{user_name}}, {{stock_name}} के {{qty}} शेयर बेचे गए। लाभ/हानि: {{formatCurrency pnl 'INR'}}।",
+      "push_title": "बिक्री आदेश पूरा हुआ",
+      "push_body": "{{qty}} {{stock_name}} @ {{formatCurrency price 'INR'}}",
+      "in_app_title": "बिक्री पूरी: {{stock_name}}",
+      "in_app_body": "लाभ/हानि: {{formatCurrency pnl 'INR'}}।"
+    },
+    "RISK-001": {
+      "sms": "मार्जिन कॉल: {{formatCurrency shortfall_amount 'INR'}} की कमी। समय सीमा: {{formatDate deadline timezone}}। -{{app_name}}",
+      "email_subject": "अत्यावश्यक: मार्जिन कॉल चेतावनी — {{formatCurrency shortfall_amount 'INR'}}",
+      "email_body": "आपके खाते में {{formatCurrency shortfall_amount 'INR'}} की मार्जिन कमी है। कृपया {{formatDate deadline timezone}} से पहले राशि जोड़ें।",
+      "push_title": "अत्यावश्यक: मार्जिन कॉल",
+      "push_body": "{{formatCurrency shortfall_amount 'INR'}} की कमी। तुरंत फंड जोड़ें।",
+      "in_app_title": "मार्जिन कॉल चेतावनी",
+      "in_app_body": "कमी: {{formatCurrency shortfall_amount 'INR'}}। अंतिम समय: {{formatDate deadline timezone}}।"
+    },
+    "RISK-002": {
+      "sms": "गंभीर मार्जिन कमी: {{formatCurrency shortfall_amount 'INR'}}. {{action_required}} -{{app_name}}",
+      "push_title": "गंभीर मार्जिन कमी",
+      "push_body": "{{formatCurrency shortfall_amount 'INR'}} की कमी।"
+    },
+    "SIPX-001": {
+      "sms": "SIP अनुस्मारक: {{fund_name}} के लिए {{due_date}} को {{formatCurrency amount 'INR'}} देय। -{{app_name}}",
+      "push_title": "SIP देय तिथि: {{due_date}}",
+      "push_body": "{{fund_name}}: {{formatCurrency amount 'INR'}}"
+    },
+    "MKTX-001": {
+      "sms": "मूल्य अलर्ट: {{stock_name}} अब {{formatCurrency current_price 'INR'}} पर है। -{{app_name}}",
+      "push_title": "मूल्य अलर्ट: {{stock_name}}",
+      "push_body": "वर्तमान मूल्य: {{formatCurrency current_price 'INR'}}"
+    },
+    "REGX-001": {
+      "sms": "KYC समाप्ति चेतावनी: {{expiry_date}} को समाप्त। अपडेट करें: {{submission_link}} -{{app_name}}",
+      "push_title": "KYC नवीनीकरण आवश्यक",
+      "push_body": "समाप्ति तिथि: {{expiry_date}}"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{{app_name}} Notification
+========================
+
+{{body_text}}
+{{#if action_url}}
+Details: {{action_url}}
+{{/if}}

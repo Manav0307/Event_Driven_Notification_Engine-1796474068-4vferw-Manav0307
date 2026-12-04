@@ -1,0 +1,46 @@
+SECTION A2: FINANCIAL EVENT TAXONOMY
+
+A2.1 The 25+ Financial Event Types
+A  well-designed     notification   engine    begins   with  a  comprehensive       event  taxonomy.     Financial
+events   vary   dramatically     in  urgency,    regulatory     requirements,     and   user  expectations.     The
+following    taxonomy      classifies  events    across   five  dimensions:     urgency,    regulatory    mandate,
+personalisation depth, channel preference, and frequency characteristics.
+
+A2.2 Category 1: Transaction Events (TXNX-*)
+ Event Code        Event         Urgency        Regulatory         Channels       Max          Personalisation
+                   Name                                                           Latency
+                   Buy                          SEBI               SMS,           < 30         Stock name, qty,
+ TXNX-001          Order         HIGH           Mandatory          Push,          seconds      price, total,
+                   Executed                                        Email                       portfolio impact
+                   Sell                         SEBI               SMS,           < 30         Stock name, qty,
+ TXNX-002          Order         HIGH           Mandatory          Push,          seconds      price, P&L, tax
+                   Executed                                        Email                       implication
+                                                                                               Reason code,
+ TXNX-003          Order         HIGH           Required           Push,          < 15         alternative
+                   Rejected                                        SMS            seconds      action, support
+                                                                                               link
+                                                                                               Company,
+ TXNX-004          Dividend      MEDIU          Informationa       Email,         < 1 hour     amount, record
+                   Credited      M              l                  Push                        date, bank
+                                                                                               account
+                   Funds                                           SMS,           < 60         Amount, source,
+ TXNX-005          Deposited     HIGH           Banking Reg        Push           seconds      available
+                                                                                               balance
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Strictly Private and Confidential - Not for Circulation                                                                          Page number: 5

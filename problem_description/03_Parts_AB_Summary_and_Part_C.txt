@@ -1,0 +1,368 @@
+EVENT-DRIVEN NOTIFICATION ENGINE WITH MULTI-CHANNEL DELIVERY
+Source: ZeTheta_Event_Driven_Notification_Engine.pdf
+This file summarises what Parts A and B established, then extracts Part C,
+Case Studies & Real-World Applications (pages 33–42).
+
+================================================================================
+WHAT PARTS A AND B HAVE DONE
+============================
+
+Part A set the engineering specification. Part B turns that specification into a scored business
+simulation. Together they define both how the notification engine must work and why a company
+would replace the one it already has.
+
+From Part A, the system is an event-driven backend. Kafka ingests financial events, RabbitMQ
+routes deliveries and holds the dead-letter queue, and Redis handles rate limits, caches, and
+deduplication. Twenty-five-plus events in the TXNX, RISK, SIPX, MKTX, and REGX families are
+enriched, rendered from versioned localised templates (English, Hindi, Marathi, Tamil, Telugu),
+and routed across SMS, email, push, WhatsApp, and in-app, with IVR and webhooks available where
+the channel matrix calls for them. Routing obeys a fixed order: regulatory mandate, user
+preference, engagement, then cost. TRAI DND checks, frequency caps, and quiet hours sit in the
+pipeline. Critical alerts such as margin calls bypass quiet hours and DND where the guide says
+transactional traffic is exempt, and they must still be audited. Every notification is a state
+machine from CREATED through DELIVERED or READ, with retries, backoff, and a DLQ. PostgreSQL
+stores the lifecycle, and metrics, logs, and traces make delivery, cost, opt-outs, and failures
+visible. Part A also plants five deliberate specification errors for a bonus "Document Error Log".
+
+Part B places that design inside WealthBridge, a wealth app with 4.2 million users, ₹32,000 crore
+in assets, and 2.1 million notifications a day. The simulation is called "NOTIFY OR DIE". The
+current monolith is failing in public numbers: a 23.4% opt-out rate, 18.7% of margin calls
+arriving after auto-square-off (₹4.7 crore in customer losses), NPS falling from +42 to -8, a
+TRAI show-cause for 12,847 DND violations, blackouts of 15–45 minutes during volatility, and SMS
+spend of ₹18.3 lakh a month. The "Customer Retention Board" gives the back-end lead 15 days.
+Students may follow this story or invent another simulation, as long as the Part F assessment
+criteria are met.
+
+The board's targets make the Part A rules measurable: opt-out under 8%, critical P99 latency
+under 10 seconds, zero DND violations, critical delivery above 99.5%, uptime of 99.95%, SMS cost
+under ₹6 lakh, and open rate above 45%. Five architecture challenges test whether the design
+survives production stress:
+
+1. A market crash (450,000 price alerts, 28,000 margin calls, 3,200 square-offs) with no message
+   loss, no priority inversion, and no DND or quiet-hours violations on non-critical traffic.
+2. An MSG91 outage at 10:15, detected by a circuit breaker within 30 seconds, with failover to
+   Twilio, WhatsApp fallback for non-critical SMS, and no double-send when MSG91 returns.
+3. A TRAI audit: DND-check proof, consent records, SEBI timing for margin calls, and full state
+   history for any notification id.
+4. A duplicate market-data storm (500 copies of one price alert) that must be fingerprinted and
+   deduplicated in Redis before routing, using an idempotency key of event type, source entity,
+   and time window.
+5. An RBI emergency notice to all 4.2 million users in five languages within four hours (about
+   292 notifications per second), with margin-position users first, caps and quiet hours still
+   honoured, and per-language delivery tracked.
+
+Scoring is 700 points plus up to 100 bonus: 300 for architecture (separation of concerns, broker
+choice, schema, error handling, horizontal scale, OWASP), 200 for resilience under injected
+failures (database pool, Redis, Kafka, SMS 500s), and 200 for business impact (opt-out reduction,
+cheaper routing, zero DND violations in tests). Bonus work is A/B template testing, a preview
+API, send-time optimisation, and a live WebSocket metrics dashboard.
+
+Part B also specifies the datasets the system must be able to process: notification events
+(100,000+ rows, weighted toward transactions and market hours), user profiles (10,000+ rows,
+30% DND-registered, language mix matching the emergency challenge), delivery failures (5,000+),
+and complaints (2,000+). The crisis narrative quotes larger production dumps (500,000 events,
+15,000 complaints, 12,847 DND violations); the minimums in Section B4 are the generation floor.
+
+Parts A and B therefore leave you with a complete brief: the notification pipeline and its
+compliance rules, a failing fintech to repair, numeric targets, failure drills, a scorecard, and
+the data the engine must consume. Part C, which follows, uses real-world cases to show where
+systems like this have already broken or been rebuilt.
+
+================================================================================
+PART C — CASE STUDIES & REAL-WORLD APPLICATIONS (pages 33–42)
+================================================================================
+
+----- Page 33 -----
+
+PART C: CASE STUDIES & REAL-WORLD APPLICATIONS
+
+SECTION C1: ZERODHA KITE - HOW INDIA’S LARGEST BROKER HANDLES
+10M+ DAILY NOTIFICATIONS
+
+C1.1 Background
+Zerodha, India’s largest discount broker with 12+ million active users, processes an estimated
+10-15 million notifications daily across trading confirmations, margin alerts, and market updates.
+Their notification architecture evolved from a monolithic system to a distributed event-driven
+architecture built on Kafka and Redis.
+
+C1.2 Architecture Analysis
+Zerodha’s publicly documented technology stack reveals several patterns relevant to this project:
+they use Kafka for event ingestion from their trading engine (Kite Connect), Redis for real-time
+state management and rate limiting, and a custom Go-based notification service for
+multi-channel delivery. Their reported system handles 1.5 million concurrent WebSocket
+connections during peak market hours.
+C1.3 Key Lessons for Your Implementation
+    ● Separate transactional notifications (order confirmations) from engagement notifications
+         (market updates) at the architecture level, not just the application level
+
+    ● Use dedicated Kafka topics per event priority to prevent priority inversion under load
+
+    ● Implement client-side notification deduplication - network issues can cause duplicate
+         deliveries
+
+    ● Build a notification preferences UI that is accessible from the trading screen, not buried
+         in settings
+
+C1.4 Simulation Scenario
+Design a test scenario that replicates Zerodha’s peak load: 150,000 simultaneous order
+executions triggering multi-channel notifications, with 95th percentile delivery within 5 seconds.
+Document your approach to handling this load.
+
+----- Page 34 -----
+
+SECTION C2: WHATSAPP BUSINESS API RATE LIMITING - THE PAYTM MONEY
+CASE
+C2.1 Background
+In 2023, several Indian fintech companies including Paytm Money faced challenges with
+WhatsApp Business API rate            limiting. WhatsApp enforces tier-based              rate limits: new business
+accounts start at Tier 1 (1,000 unique users/day) and can scale to Tier 4 (100,000 unique
+users/day) based on quality rating. Companies that exceeded their tier limits or had poor quality
+scores saw their API access throttled or suspended.
+
+C2.2 Technical Analysis
+The rate limiting mechanism operates on multiple dimensions: per-phone-number throughput (80
+messages/second), per-business-account daily unique user limits, and quality-based throttling.
+When a business’s quality rating drops (due to user blocks or spam reports), WhatsApp
+automatically downgrades the tier, creating a cascading failure where notification backlogs grow
+while capacity shrinks.
+
+C2.3 Key Lessons
+    ● Implement client-side rate limiting that mirrors provider limits to avoid hitting API limits
+
+    ● Monitor quality metrics (delivery rate, read rate, block rate) per WhatsApp template
+
+    ● Maintain a warm-up strategy for new WhatsApp business numbers
+    ● Have fallback channels ready - if WhatsApp is throttled, reroute to SMS or push
+
+----- Page 35 -----
+
+SECTOIN C3: TRAI DND ENFORCEMENT - THE ₹20 CRORE FINE WAVE
+
+C3.1 Background
+In 2022-2023, TRAI imposed penalties exceeding ₹20 crore on telecom operators and principal
+entities for DND violations. Financial services companies were among the top violators because
+their systems did not adequately distinguish between transactional and promotional messages,
+and DND scrubbing databases were not updated frequently enough.
+
+C3.2 Root Cause Analysis
+The primary causes of DND violations in financial services were: stale DND databases (updated
+weekly instead of daily), incorrect message categorisation (promotional messages tagged as
+transactional to bypass DND), missing consent records for users who had opted into specific
+categories, and race conditions where a user registered for DND between the scrubbing check
+and actual SMS delivery.
+C3.3 Key Lessons
+    ● Refresh DND database daily minimum, preferably in real-time via TRAI API
+
+    ● Implement a DND check at the LAST possible moment before SMS dispatch, not during
+         routing
+
+    ● Maintain immutable consent audit logs with timestamps, IP addresses, and consent text
+
+    ● Classify every notification template as TRANSACTIONAL or PROMOTIONAL during
+         template creation, with human review for borderline cases
+
+    ● Implement automated DND violation detection and self-reporting mechanisms
+
+----- Page 36 -----
+
+SECTION C4: ROBINHOOD’S PUSH NOTIFICATION OUTAGE DURING THE
+GAMESTOP SAGA
+C4.1 Background
+During the January 2021 GameStop (GME) trading frenzy, Robinhood’s notification system
+experienced a catastrophic failure. Users reported not receiving trade execution confirmations,
+margin call warnings, or account restriction notifications. Some users discovered their positions
+had been liquidated only hours later when they manually checked their accounts. The backlash
+contributed to Robinhood’s $70M FINRA fine for causing significant harm to millions of
+customers.
+
+C4.2 Technical Analysis
+The failure cascaded from an overwhelmed event processing pipeline. The notification service
+was not designed for the 10-20x traffic spike. Without proper backpressure mechanisms, the
+event queue filled up, causing the service to drop notifications. Critical margin call notifications
+were treated with the same priority as informational notifications, leading to priority inversion
+where users received price alerts but not margin calls.
+
+C4.3 Key Lessons
+    ● CRITICAL notifications MUST be on a separate processing pipeline from non-critical
+         ones - not just separate queues, but separate consumer groups with dedicated resources
+
+    ● Implement backpressure: when the system is overloaded, shed LOW-priority notifications
+         first
+
+    ● For regulatory-required notifications (margin calls), implement a guaranteed delivery
+         mechanism with fallback to SMS and human escalation
+
+    ● Load test at 20x expected peak, not just 2-3x
+
+----- Page 37 -----
+
+SECTION C5: GROWW’S NOTIFICATION PERSONALISATION ENGINE -
+REDUCING OPT-OUTS FROM 18% TO 6%
+C5.1 Background
+Groww, India’s fastest-growing investment platform, faced a notification opt-out rate of
+approximately 18% in 2022. Their analysis revealed that the primary driver was not notification
+volume, but notification irrelevance. Users investing only in mutual funds were receiving push
+notifications about stock price movements. Users with conservative risk profiles were receiving
+derivatives trading alerts. The one-size-fits-all approach was driving away the very users the
+platform wanted to retain.
+
+C5.2 Technical Solution
+Groww implemented a three-tier personalisation strategy: first, behavioural segmentation based
+on actual user activity (trading frequency, product usage, session patterns); second, explicit
+preference capture through an onboarding flow that asked users what notifications they wanted;
+third, machine learning-based send-time optimisation that delivered notifications when
+individual users were most likely to engage. The system maintained per-user engagement
+profiles updated in real-time based on notification opens, clicks, and dismissals.
+
+C5.3 Architecture Patterns
+The personalisation engine used a feature store (Redis) that maintained pre-computed user
+feature vectors including: last 7-day activity pattern, preferred channels (based on historical
+engagement), preferred notification time windows, product affinity scores, and risk tolerance
+indicators. These features were computed in batch (daily) and updated incrementally (on each
+user action). The routing engine queried the feature store at routing time (< 2ms latency) to make
+personalisation decisions.
+
+C5.4 Key Lessons
+    ● Personalisation must go beyond "insert user name" - it means sending the RIGHT content
+         on the RIGHT channel at the RIGHT time
+
+    ● Build a feedback loop: track which notifications users engage with and use that data to
+         improve future routing
+    ● Allow users to self-select notification categories during onboarding, but also infer from
+         behaviour
+
+    ● The feature store pattern (pre-compute, cache in Redis, query at routing time) achieves
+         sub-millisecond personalisation at scale
+
+    ● A/B test notification strategies before rolling out: test on 5% of users, measure
+         engagement, then scale
+
+----- Page 38 -----
+
+C5.5 Simulation Scenario
+Using the user_profiles.csv dataset you generate, build a notification routing simulation that
+demonstrates personalised channel selection. For a given MKTX-004 (52-Week High) event,
+show how the routing engine makes different channel decisions for three user archetypes: an
+active trader (prefers push, checks app 15x/day), a passive SIP investor (prefers weekly email
+digest), and a dormant user (hasn’t logged in for 30 days, route to WhatsApp for re-engagement).
+Document the scoring algorithm that drives these decisions.
+
+----- Page 39 -----
+
+SECTION C6: SLACK’S NOTIFICATION INFRASTRUCTURE - LESSONS FROM
+PROCESSING 5 BILLION DAILY EVENTS
+C6.1 Background
+Slack processes over 5 billion events daily across its notification infrastructure, delivering
+messages across push, email digest, desktop, and in-app channels. While Slack’s domain is
+workplace messaging rather than financial services, its notification architecture offers directly
+transferable patterns for high-throughput event processing, preference management, and delivery
+optimisation.
+
+C6.2 Architecture Patterns
+Slack’s public engineering blog reveals several architectural patterns relevant to this project.
+Their notification system uses a two-phase processing model: first, an event qualification phase
+that determines IF a notification should be sent (based on user presence, mute settings, channel
+notification preferences, and DND status); second, a delivery phase that determines HOW to
+deliver (push vs. email digest vs. desktop notification). This separation ensures that the
+expensive delivery phase only processes qualified events.
+Their preference system operates at five levels: workspace-level defaults, channel-level
+overrides, thread-level overrides, keyword-based overrides, and per-device settings. This
+hierarchical preference model directly parallels the four-layer hierarchy described in Part A
+Section A5.1 of this document. The key insight is that preference resolution must be fast
+(cached) and deterministic (same inputs always produce same routing decision, which is critical
+for debugging).
+
+C6.3 The "Notification Budget" Concept
+Slack introduced the concept of a "notification budget" - each user has a finite tolerance for
+notifications per day, and every notification "spends" from that budget. Critical notifications
+(direct messages, @mentions) have zero cost against the budget. Channel activity notifications
+have increasing cost based on frequency. When the budget is exhausted, lower-priority
+notifications are silently converted to batch/digest delivery. This concept maps directly to
+frequency capping in your system.
+
+C6.4 Key Lessons
+    ● Two-phase processing (qualify THEN deliver) reduces load on the expensive delivery
+         pipeline
+
+    ● Preference hierarchies must be cached and resolution must be deterministic for
+         debugging
+
+    ● The "notification budget" concept is more user-friendly than hard frequency caps - users
+         feel in control
+
+    ● Separate notification state (has the user been notified?) from delivery state (was it
+         delivered?) for accurate metrics
+
+----- Page 40 -----
+
+● Use dead-letter tracking not just for failed deliveries, but for suppressed notifications —
+           this data reveals over-notification patterns
+
+----- Page 41 -----
+
+SECTION C7: COMPARATIVE ANALYSIS - NOTIFICATION ARCHITECTURE
+PATTERNS ACROSS INDIAN FINTECH
+C7.1 Architecture Comparison Matrix
+Based on publicly available engineering blogs, conference talks, and technical documentation,
+the following comparison captures notification architecture patterns across major Indian financial
+platforms:
+
+ Dimension            Zerodha            Groww              Paytm              Angel One          Your System
+                                                            Money
+ Primary              Kafka              Kafka              RabbitMQ           Kafka              Kafka +
+ Event Bus RabbitMQ
+ Cache Layer          Redis              Redis              Redis              Redis              Redis
+ Template             Custom Go          Jinja2             Handlebars         Custom Java        Handlebars
+ Engine
+ Personalisatio       Basic (name)       ML-based           Segment-bas        Rule-based         Hybrid (rules
+ n                                                          ed                                    + data)
+ Languages            English +          5 languages        3 languages        English +          5 languages
+ Supported            Hindi                                                    Hindi
+ Frequency            Per-channel        Multi-dimens       Global daily       Per-channel        Multi-dimens
+ Capping              daily              ional                                                    ional
+ DND                  Batch              Real-time          Batch +            Batch              Real-time at
+ Compliance           scrubbing          check              real-time          scrubbing          dispatch
+ Circuit              Yes (Go            Yes (Hystrix)      Partial            Yes                Yes (custom)
+ Breaker built-in)
+ Priority             Separate           Separate           RabbitMQ           Separate           Both
+ Queues               topics             topics             priority           topics             approaches
+
+The "Your System" column represents the target architecture specified in this document. Note
+that your system combines best practices from multiple platforms: Kafka for event streaming
+(like Zerodha), multi-dimensional frequency capping (like Groww), real-time DND checking at
+dispatch (like Groww), and RabbitMQ priority queues for delivery routing.
+
+C7.2 Anti-Patterns to Avoid
+Analysis of production failures across the industry reveals common anti-patterns that your
+implementation MUST avoid:
+
+----- Page 42 -----
+
+Anti-Pattern                   Description                                                  Consequence
+                                Sending every event as a notification without 23%+ opt-out rate,
+ The Fire Hose                  qualification or filtering. No distinction                   user fatigue, brand
+                                between informational and actionable events. damage
+ Synchronous                    Making delivery API calls synchronously in                   Cascading latency,
+ Delivery                       the event processing pipeline. A slow                        priority inversion,
+                                provider blocks all notifications. missed SLAs
+                                Processing CRITICAL and LOW priority Margin calls delayed
+ Shared Queue Hell              notifications in the same queue with same                    behind market
+                                consumers. Head-of-line blocking. updates
+                                Checking DND status at routing time DND violations,
+ Stale DND Cache                (minutes before send) instead of at dispatch                 regulatory fines, user
+                                time (milliseconds before send). complaints
+                                                                                             Slow iteration,
+ Template Monolith              Hardcoding notification content in application               inconsistent
+                                code. Changes require code deployment. messaging,
+                                                                                             deployment risk
+                                Retrying immediately and indefinitely without Provider rate limiting,
+ Retry Storm                    backoff or cap. When a provider recovers, it                 double sends,
+                                gets hit with a thundering herd. extended outage
+                                Swallowing errors with catch blocks that only Lost notifications,
+ Silent Failure                 log. No alerting, no DLQ, no retry.                          undetected failures,
+                                                                                             data inconsistency
+                                                                                             Hours spent
+ Log Blindness                  Logging without correlation IDs. Cannot trace                debugging, cannot
+                                a notification from ingestion to delivery. answer compliance
+                                                                                             queries
+

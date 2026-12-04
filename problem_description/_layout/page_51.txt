@@ -1,0 +1,49 @@
+Deliverable:
+    ●    Git commit: 'feat: structured logging, error handling, health checks, graceful shutdown'
+
+    ●    Structured logging with correlation IDs
+    ●    Health check endpoints
+
+    ●    Graceful shutdown implementation
+
+Day 13 - API Documentation & Comprehensive Testing:
+
+Task:
+    ●    Generate OpenAPI 3.0 specification for all API endpoints
+
+    ●    Set up Swagger UI at /api-docs for interactive API exploration
+    ●    Document all request/response schemas with examples
+
+    ●    Create Postman collection with pre-configured test requests
+
+    ●    Achieve minimum 80% code coverage across the entire codebase
+
+    ●    Write end-to-end tests: event ingestion → processing → routing → delivery → tracking
+
+    ●    Write edge case tests: DND registered user receives mandatory margin call, user changes
+         preference mid-delivery, provider switches during failover
+    ●    Run mutation testing to validate test quality (if time permits)
+
+Deliverable:
+    ●    Git commit: 'feat: OpenAPI docs, Swagger UI, comprehensive test suite'
+
+    ●    OpenAPI specification and Swagger UI
+
+    ●    Postman collection
+
+    ●    Test coverage report showing > 80% coverage
+
+Day 14 - Containerisation, CI/CD & Security:
+
+Task:
+    ●    Create multi-stage Dockerfile for the application (build → production)
+
+    ●    Optimise Docker image size (target < 200MB)
+
+    ●    Update Docker Compose with all services, health checks, and resource limits
+
+    ●    Create docker-compose.test.yml for running tests in CI
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 51

@@ -1,0 +1,48 @@
+SECTION         C4:    ROBINHOOD’S              PUSH      NOTIFICATION              OUTAGE         DURING         THE
+GAMESTOP SAGA
+C4.1 Background
+During    the  January    2021    GameStop       (GME)     trading   frenzy,   Robinhood’s      notification    system
+experienced     a catastrophic failure. Users        reported not receiving trade        execution confirmations,
+margin call warnings, or account restriction notifications. Some users discovered their positions
+had been liquidated       only  hours later when they manually checked their accounts. The backlash
+contributed    to   Robinhood’s      $70M     FINRA      fine  for   causing    significant   harm    to  millions    of
+customers.
+
+C4.2 Technical Analysis
+The  failure cascaded from an         overwhelmed        event processing pipeline. The notification service
+was   not  designed    for  the   10-20x    traffic  spike.  Without     proper backpressure mechanisms, the
+event queue filled up, causing the service to drop notifications. Critical margin call notifications
+were treated with the same          priority as   informational notifications,       leading to priority inversion
+where users received price alerts but not margin calls.
+
+C4.3 Key Lessons
+    ●    CRITICAL        notifications   MUST be       on a separate processing         pipeline from     non-critical
+         ones - not just separate queues, but separate consumer groups with dedicated resources
+
+    ●    Implement backpressure: when the system is overloaded, shed LOW-priority notifications
+         first
+
+    ●    For   regulatory-required      notifications     (margin    calls),  implement      a guaranteed     delivery
+         mechanism with fallback to SMS and human escalation
+
+    ●    Load test at 20x expected peak, not just 2-3x
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 36

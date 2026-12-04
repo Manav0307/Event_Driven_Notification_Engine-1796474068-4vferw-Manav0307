@@ -1,0 +1,45 @@
+SECTION B3: SIMULATION SCORING SYSTEM
+
+B3.1 Architecture Score (300 points)
+The Customer Retention Board evaluates your architecture against industry best practices:
+
+ Architecture Criterion                                       Points                        How Evaluated
+ Clean separation of concerns (ingestion,                     60                            Code review
+ routing, delivery, analytics are independent)
+ Proper use of message brokers (Kafka for                     60                            Architecture docs
+ streaming, RabbitMQ for routing)
+ Database design supports query patterns                      50                            Schema + EXPLAIN
+ (partitioning, indexing, JSONB)
+ Error handling at every layer with no silent                 50                            Code review
+ failures
+ Scalability: system can scale horizontally by                40                            Load test results
+ adding consumers
+ Security: no vulnerabilities in OWASP Top 10                 40                            Security scan
+ categories
+
+B3.2 Operational Resilience Score (200 points)
+Evaluated through simulated failure injection during assessment:
+    ●    Database     connection pool      exhaustion:     does the system degrade gracefully or crash? (50
+         points)
+
+    ●    Redis unavailability: does frequency capping fail open or fail closed, and is the decision
+         documented? (50 points)
+
+    ●    Kafka broker failure: do in-flight messages survive and resume processing? (50 points)
+    ●    SMS     provider    returning    500    errors:   does   circuit   breaker    activate   within    configured
+         threshold? (50 points)
+
+B3.3 Business Impact Score (200 points)
+The board measures whether your system actually solves the business problem:
+    ●    Opt-out     rate  reduction:     demonstrate      through    analytics    that   personalised,     well-timed
+         notifications would reduce opt-outs (80 points)
+
+    ●    Cost reduction: show        routing intelligence      that prefers    cheaper    channels for     non-critical
+         events (60 points)
+
+    ●    Compliance: zero DND violations in your test suite; audit trail completeness (60 points)
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 30

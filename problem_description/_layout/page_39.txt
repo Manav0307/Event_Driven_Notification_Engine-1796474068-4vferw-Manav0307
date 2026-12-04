@@ -1,0 +1,47 @@
+SECTION        C6:    SLACK’S        NOTIFICATION              INFRASTRUCTURE                 -  LESSONS        FROM
+PROCESSING 5 BILLION DAILY EVENTS
+C6.1 Background
+Slack   processes     over   5   billion  events    daily   across   its  notification    infrastructure,    delivering
+messages     across   push,    email   digest,   desktop,    and   in-app   channels.    While    Slack’s    domain     is
+workplace     messaging      rather  than financial     services,   its notification architecture offers        directly
+transferable patterns for high-throughput event processing, preference management, and delivery
+optimisation.
+
+C6.2 Architecture Patterns
+Slack’s   public   engineering     blog   reveals    several   architectural    patterns   relevant    to  this project.
+Their  notification system uses a two-phase processing model: first, an event qualification phase
+that determines IF a notification should be sent (based on user presence, mute settings, channel
+notification   preferences,     and   DND     status);   second,   a  delivery phase that       determines     HOW     to
+deliver   (push    vs.   email    digest   vs.   desktop    notification).    This    separation    ensures     that  the
+expensive delivery phase only processes qualified events.
+Their    preference     system     operates     at  five   levels:   workspace-level        defaults,    channel-level
+overrides,    thread-level     overrides,     keyword-based        overrides,     and    per-device     settings.   This
+hierarchical    preference     model    directly   parallels   the   four-layer    hierarchy    described    in  Part   A
+Section    A5.1   of   this  document.     The    key   insight   is  that  preference     resolution    must    be  fast
+(cached) and deterministic (same inputs always produce same routing decision, which is critical
+for debugging).
+
+C6.3 The "Notification Budget" Concept
+Slack   introduced     the  concept    of  a  "notification    budget"    -  each user    has a finite    tolerance for
+notifications    per  day,  and   every    notification    "spends"    from    that  budget.   Critical   notifications
+(direct messages, @mentions)           have   zero   cost  against the budget. Channel activity notifications
+have    increasing     cost   based    on   frequency.     When      the  budget     is  exhausted,     lower-priority
+notifications    are   silently   converted     to  batch/digest     delivery.    This   concept    maps    directly   to
+frequency capping in your system.
+
+C6.4 Key Lessons
+    ●    Two-phase      processing     (qualify   THEN      deliver)   reduces    load   on the   expensive delivery
+         pipeline
+
+    ●    Preference      hierarchies     must    be   cached     and    resolution    must     be   deterministic     for
+         debugging
+
+    ●    The "notification budget" concept is more user-friendly than hard frequency caps - users
+         feel in control
+
+    ●    Separate    notification     state  (has   the   user  been    notified?)    from   delivery    state   (was   it
+         delivered?) for accurate metrics
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 39

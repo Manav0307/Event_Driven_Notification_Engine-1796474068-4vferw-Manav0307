@@ -1,0 +1,50 @@
+SECTION E4: AI-ACCELERATED DEVELOPMENT BEST PRACTICES
+You   are   expected     to  use   AI   tools   (Claude,    Copilot,    ChatGPT)       to  accelerate    development.
+However, blind copy-paste is prohibited. Follow these guidelines:
+    ●    Use AI for boilerplate code generation (Docker configs, CI pipelines, test scaffolding) but
+         review every line
+
+    ●    Use    AI   to  explain    complex     concepts     (Kafka    consumer      groups,    circuit  breaker    state
+         machines) but implement in your own code
+
+    ●    Use   AI  for code review:       paste your implementation and ask for security vulnerabilities,
+         performance issues, and edge cases
+
+    ●    Document AI usage: in your CHANGELOG.md, note where AI significantly accelerated
+         a task
+
+    ●    NEVER       commit      AI-generated      code   you   cannot    explain    line-by-line    if  asked    during
+         assessment
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 58

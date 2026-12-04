@@ -1,0 +1,46 @@
+                  SIP                                                                       Current amount,
+ SIPX-004         Step-Up        LOW           Advisory         Email,         Annual       suggested
+                  Reminder                                      In-App                      increase, goal
+                                                                                            impact
+                  Goal                                                                      Goal name, %
+ SIPX-005         Milestone      LOW           Engagement       Push,          < 4 hours    complete,
+                  Reached                                       In-App                      projected
+                                                                                            completion
+
+A2.5 Category 4: Market & Price Events (MKTX-*)
+
+ Event          Event Name         Urgency       Regulatory       Channels       Max         Personalisation
+ Code                                                                            Latency
+ MKTX-0         Price Alert                                       Push,          < 15        Stock, target
+ 01             Triggered          HIGH          User-Set         SMS            seconds     price, current
+                                                                                             price, direction
+ MKTX-0         Circuit            CRITIC        Exchange         Push,          < 10        Stock, circuit
+ 02             Breaker Hit        AL            Mandate          SMS            seconds     level, trading
+                                                                                             halt duration
+                                                                                             Index levels,
+ MKTX-0         Market             LOW           Engagemen        Push           At event    portfolio
+ 03             Open/Close                       t                               time        overnight
+                                                                                             change
+ MKTX-0         52-Week            MEDIU                          Push,          < 30        Stock, new
+ 04             High/Low           M             Advisory         Email          minutes     milestone,
+                                                                                             holding status
+ MKTX-0         Earnings           MEDIU                          Email,                     Company, date,
+ 05             Announceme         M             Advisory         In-App         T-1 day     expected EPS,
+                nt                                                                           historical
+
+
+A2.6 Category 5: Regulatory & Compliance Events (REGX-*)
+
+ Event Code       Event          Urgency       Regulatory       Channels       Max          Personalisation
+                  Name                                                         Latency
+                  KYC                                           SMS,           T-30,        Expiry date,
+ REGX-001         Expiry         HIGH          SEBI             Email,         T-15, T-7    documents
+                  Warning                      Mandatory        Push           days         needed,
+                                                                                            submission link
+                  Nominee        MEDIU         SEBI             Email,         Quarterl     Current nominee
+ REGX-002         Update         M             Circular         Push           y            status, deadline,
+                  Reminder                                                                  link
+
+
+
+ Strictly Private and Confidential - Not for Circulation                                                                          Page number: 7

@@ -1,0 +1,862 @@
+EVENT-DRIVEN NOTIFICATION ENGINE WITH MULTI-CHANNEL DELIVERY
+Source: ZeTheta_Event_Driven_Notification_Engine.pdf
+This file contains the problem statement and executive summary (pages 1–2)
+and Part A, Training Material & Learning Resources (pages 3–25).
+
+================================================================================
+PROBLEM STATEMENT AND EXECUTIVE SUMMARY
+================================================================================
+
+----- Page 1 -----
+
+EVENT DRIVEN NOTIFICATION ENGINE WITH
+MULTI-CHANNEL DELIVERY
+Category: Financial Technology | Backend Engineering | Event-Driven Systems | Notification
+Infrastructure
+Timeline: 15 Days | AI-Accelerated Development
+Target: Undergraduate / Engineering (CS/IT) / MBA (Tech/Analytics) / Backend Developer Interns
+
+TASK:
+Design and implement an event-driven notification back-end that processes 25+ financial event
+types (transaction alerts, margin calls, SIP reminders, price alerts, regulatory notices) and delivers
+them across SMS, email, push notification, WhatsApp, and in-app channels. Build user preference
+management, TRAI DND compliance, delivery tracking, dead-letter queue with retry strategy,
+template engine with personalisation and localisation, frequency capping, quiet hours enforcement,
+and a real-time analytics pipeline. Transfer GitHub repository to @ZethetaIntern on Day 15.
+
+PART A: TRAINING MATERIAL & LEARNING RESOURCES
+PART B: GAMIFIED SIMULATION BUSINESS CONCEPT
+PART C: CASE STUDIES & REAL-WORLD APPLICATIONS
+PART D: 15-DAY PROJECT METHODOLOGY & DELIVERABLES
+PART E: NO-CODE TOOLS & PLATFORMS GUIDE
+PART F: SUBMISSION PROTOCOL
+
+Important Note:
+
+This Project is designed, developed, and administered solely by Zetheta Algorithms Private Limited
+("Zetheta") for the purpose of assessing candidates, students, or event participants on behalf of engaging
+employers, institutes, or event organisers. Completion of this Project does not guarantee employment,
+academic outcomes, awards, or any other result - all such decisions remain at the sole discretion of the
+respective engaging party. Zetheta may use AI-assisted tools to evaluate submissions; such outputs are
+indicative in nature and may be inaccurate or incomplete. By participating, you consent to your
+performance data, scores, and submissions being shared with relevant engaging parties for assessment and
+decision-making purposes.
+
+----- Page 2 -----
+
+EXECUTIVE SUMMARY
+
+Event-Driven Notification Engine is an enterprise-scale backend engineering project focused on
+designing and implementing a high-performance, multi-channel notification system for financial
+services. Participants build a scalable architecture capable of processing 25+ financial event
+types-including transaction alerts, margin calls, SIP reminders, price alerts, and regulatory
+notifications-and delivering them across SMS, email, push notifications, WhatsApp, and in-app
+channels.
+
+Working with a real-world fintech context, the project simulates production-grade systems used
+by brokerage platforms and wealth management applications. It introduces participants to
+event-driven architecture (EDA), message brokers like Kafka and RabbitMQ, and distributed
+system design patterns such as event sourcing, CQRS, saga orchestration, and dead-letter queues.
+
+The project transforms raw event streams into intelligent, user-personalised communication
+through advanced backend capabilities including channel routing, user preference management,
+TRAI DND compliance, frequency capping, quiet hours enforcement, and real-time delivery
+tracking. Participants also build a template engine supporting personalisation and localisation
+across multiple languages, ensuring relevant and timely communication for diverse user
+segments.
+
+The core challenge participants must solve is: how to design a fault-tolerant, scalable notification
+system that ensures high delivery reliability, regulatory compliance, and optimal user
+engagement under heavy load conditions. This involves handling millions of notifications daily,
+managing provider failures, preventing notification fatigue, and ensuring critical alerts are
+delivered within strict latency constraints.
+
+By the end of the project, participants will have built a production-ready backend system capable
+of handling real-time financial events at scale, while balancing performance, cost optimisation,
+compliance, and user experience-skills directly applicable to modern fintech and distributed
+systems engineering roles.
+
+
+================================================================================
+PART A — TRAINING MATERIAL & LEARNING RESOURCES (pages 3–25)
+================================================================================
+
+----- Page 3 -----
+
+PART A: TRAINING MATERIAL & LEARNING RESOURCES
+
+SECTION A1: EVENT DRIVEN ARCHITECTURE FUNDAMENTALS
+
+A1.1 What is Event-Driven Architecture (EDA)?
+Event-Driven Architecture is a software design paradigm in which the flow of the programme is
+determined by events - significant changes in state. In the context of a notification engine, an
+event could be a stock price crossing a threshold, a transaction being executed, or a margin call
+being triggered. Unlike traditional request-response patterns, EDA decouples event producers
+from event consumers, enabling asynchronous processing, horizontal scalability, and fault
+tolerance.
+In a financial services context, EDA is critical because financial events are inherently
+asynchronous and time-sensitive. A margin call cannot wait for a synchronous API response - it
+must be processed immediately and delivered through the fastest available channel. Similarly, a
+price alert for 100,000 users watching the same stock cannot be processed sequentially; the
+system must fan out notifications in parallel while maintaining delivery guarantees.
+A1.2 Core EDA Patterns for Notification Systems
+A. Event Sourcing
+Every state change is captured as an immutable event in an append-only log. For a notification
+engine, this means every notification request, delivery attempt, delivery confirmation, and failure
+is recorded. This provides a complete audit trail — essential for regulatory compliance under
+SEBI and TRAI regulations. Event sourcing also enables replay: if a channel provider was down
+and notifications were queued, the system can replay events to reconcile state after recovery.
+B. CQRS (Command Query Responsibility Segregation)
+Separate the write model (ingesting events, processing notifications) from the read model
+(querying delivery status, generating analytics). The write side processes high-throughput event
+ingestion into Kafka/RabbitMQ, while the read side serves dashboards and analytics from
+denormalised views in Redis or Elasticsearch. This separation allows each side to scale
+independently — the write side during market hours when event volume spikes, the read side
+when compliance teams run morning reports.
+C. Saga Pattern
+Multi-channel delivery is a distributed transaction. Sending a margin call via SMS, email, and
+push simultaneously requires coordination. If the SMS fails, should the system retry immediately
+or fall back to WhatsApp? The Saga pattern manages this by defining a sequence of local
+transactions with compensating actions. For a critical notification like a margin call, the saga
+might define: attempt push notification → if undelivered after 30 seconds, attempt SMS → if
+SMS fails, attempt WhatsApp → if all fail, escalate to manual call queue.
+
+----- Page 4 -----
+
+D. Dead Letter Queue (DLQ)
+Messages that cannot be processed after a configurable number of retries are moved to a Dead
+Letter Queue. In a notification engine, DLQ entries represent critical failures: an SMS that could
+not be delivered after 5 retries, a push notification to an expired device token, or an email
+bounced permanently. The DLQ must be monitored with alerts and processed by an operations
+team or automated remediation workflows.
+
+A1.3 Message Brokers: Kafka vs RabbitMQ vs Redis Streams
+Choosing the right message broker is one of the most consequential architectural decisions for a
+notification engine. Each has distinct characteristics:
+
+ Apache Kafka                             RabbitMQ                                Redis Streams
+ Distributed log-based;                   AMQP-based; sophisticated               In-memory stream with
+ messages persisted to disk;              routing with exchanges and              consumer groups;
+ consumer groups for parallel             bindings; message                       lightweight; sub-millisecond
+ processing                               acknowledgement                         latency
+ Throughput: 1M+                          Throughput: 50K-100K                    Throughput: 500K+
+ messages/sec per partition               messages/sec                            messages/sec
+ Retention: Configurable                  Retention: Until                        Retention: Configurable with
+ (hours to infinite)                      acknowledged                            MAXLEN
+ Best for: High-volume event              Best for: Complex routing,              Best for: Real-time
+ streaming, replay capability,            priority queues, request-reply          low-latency processing,
+ audit logs                               patterns                                caching layer integration
+ Use here: Primary event bus              Use here: Delivery routing,             Use here: Rate limiting,
+ for ingestion                            priority queues, DLQ                    caching, real-time counters
+
+----- Page 5 -----
+
+SECTION A2: FINANCIAL EVENT TAXONOMY
+
+A2.1 The 25+ Financial Event Types
+A well-designed notification engine begins with a comprehensive event taxonomy. Financial
+events vary dramatically in urgency, regulatory requirements, and user expectations. The
+following taxonomy classifies events across five dimensions: urgency, regulatory mandate,
+personalisation depth, channel preference, and frequency characteristics.
+
+A2.2 Category 1: Transaction Events (TXNX-*)
+ Event Code        Event         Urgency        Regulatory         Channels       Max          Personalisation
+                   Name Latency
+                   Buy                          SEBI               SMS,           < 30         Stock name, qty,
+ TXNX-001 Order HIGH Mandatory Push, seconds price, total,
+                   Executed                                        Email                       portfolio impact
+                   Sell                         SEBI               SMS,           < 30         Stock name, qty,
+ TXNX-002 Order HIGH Mandatory Push, seconds price, P&L, tax
+                   Executed                                        Email                       implication
+                                                                                               Reason code,
+ TXNX-003          Order         HIGH           Required           Push,          < 15         alternative
+                   Rejected SMS seconds action, support
+                                                                                               link
+                                                                                               Company,
+ TXNX-004 Dividend MEDIU Informationa Email, < 1 hour amount, record
+                   Credited      M              l                  Push                        date, bank
+                                                                                               account
+                   Funds                                           SMS,           < 60         Amount, source,
+ TXNX-005 Deposited HIGH Banking Reg Push seconds available
+                                                                                               balance
+
+----- Page 6 -----
+
+A2.3 Category 2: Risk & Margin Events (RISK-*)
+ Event           Event             Urgency        Regulatory       Channels       Max          Personalisation
+ Code            Name                                                             Latency
+                                                                   SMS, Shortfall
+ RISK-001        Margin Call       CRITICA        SEBI             Push,          < 10         amount,
+                 Warning L Mandatory Call seconds deadline,
+                                                                                               liquidation risk
+                                                                   SMS, Shortfall, action
+ RISK-002        Margin            CRITICA        SEBI             Push,          < 5          required,
+                 Shortfall L Mandatory Email, seconds auto-square-off
+                                                                   Call time
+                                                                                               Positions
+                 Position          CRITICA        SEBI             SMS,           < 15         closed, P&L
+ RISK-003 Squared Off L Mandatory Push, seconds impact,
+                                                                   Email remaining
+                                                                                               positions
+                                                                                               Risk metric
+                 Portfolio                                         Push,          < 5          breached,
+ RISK-004 Risk Alert HIGH Advisory Email minutes affected
+                                                                                               holdings,
+                                                                                               suggestion
+                 Concentrati       MEDIU                           Email,                      Over-concentrat
+ RISK-005 on Alert M Advisory In-App < 1 hour ed sector/stock,
+                                                                                               % allocation
+
+A2.4 Category 3: SIP & Investment Events (SIPX-*)
+ Event Code        Event         Urgency        Regulatory        Channels      Max           Personalisation
+                   Name Latency
+                                                                  Push, Fund name,
+ SIPX-001 SIP Due MEDIU Best WhatsAp T-3 days amount, date,
+                   Reminder      M              Practice          p                           bank balance
+                                                                                              check
+                   SIP                          AMFI              SMS,                        Fund, units
+ SIPX-002 Executed HIGH Required Email < 2 hours allotted, NAV,
+                                                                                              total investment
+                   SIP                                            SMS,          < 30          Reason, retry
+ SIPX-003 Failed HIGH Required Push, minutes date, action
+                                                                  Email required
+
+----- Page 7 -----
+
+SIP Current amount,
+ SIPX-004 Step-Up LOW Advisory Email, Annual suggested
+                  Reminder                                      In-App                      increase, goal
+                                                                                            impact
+                  Goal Goal name, %
+ SIPX-005 Milestone LOW Engagement Push, < 4 hours complete,
+                  Reached                                       In-App                      projected
+                                                                                            completion
+
+A2.5 Category 4: Market & Price Events (MKTX-*)
+
+ Event          Event Name         Urgency       Regulatory       Channels       Max         Personalisation
+ Code Latency
+ MKTX-0         Price Alert                                       Push,          < 15        Stock, target
+ 01 Triggered HIGH User-Set SMS seconds price, current
+                                                                                             price, direction
+ MKTX-0         Circuit            CRITIC        Exchange         Push,          < 10        Stock, circuit
+ 02 Breaker Hit AL Mandate SMS seconds level, trading
+                                                                                             halt duration
+                                                                                             Index levels,
+ MKTX-0 Market LOW Engagemen Push At event portfolio
+ 03             Open/Close                       t                               time        overnight
+                                                                                             change
+ MKTX-0         52-Week            MEDIU                          Push,          < 30        Stock, new
+ 04 High/Low M Advisory Email minutes milestone,
+                                                                                             holding status
+ MKTX-0         Earnings           MEDIU                          Email,                     Company, date,
+ 05 Announceme M Advisory In-App T-1 day expected EPS,
+                nt historical
+
+A2.6 Category 5: Regulatory & Compliance Events (REGX-*)
+
+ Event Code       Event          Urgency       Regulatory       Channels       Max          Personalisation
+                  Name Latency
+                  KYC                                           SMS,           T-30,        Expiry date,
+ REGX-001         Expiry         HIGH          SEBI             Email,         T-15, T-7    documents
+                  Warning                      Mandatory        Push           days         needed,
+                                                                                            submission link
+                  Nominee        MEDIU         SEBI             Email,         Quarterl     Current nominee
+ REGX-002         Update         M             Circular         Push           y            status, deadline,
+                  Reminder link
+
+----- Page 8 -----
+
+Contract                        SEBI                               T+1             Trade date, PDF
+ REGX-003           Note            HIGH            Mandatory          Email           EOD             attachment,
+                    Generated summary
+                    Tax             MEDIU           IT Act             Email,          Quarterl        Period,
+ REGX-004           Statement       M               Required           In-App          y               download link,
+                    Available key figures
+                    Regulator Change
+ REGX-005           y Policy        LOW             Information        Email           < 24            summary,
+                    Change                          al                                 hours           impact on user,
+                                                                                                       effective date
+
+----- Page 9 -----
+
+SECTION A3: MULTI CHANNEL DELIVERY ARCHITECTURE
+
+A3.1 Channel Characteristics and Selection Matrix
+Each delivery channel has distinct characteristics that affect routing decisions. Understanding
+these is critical for building an intelligent routing engine:
+
+ Characteristic       SMS        Email       Push           WhatsApp         In-App      IVR/Ca       Webhook
+                                                                                         ll
+ Avg Delivery         3-10       1-60 sec    < 1 sec        2-5 sec          Real-ti     15-45        < 500ms
+ Time                 sec                                                    me          sec
+ Delivery Rate        95-98      85-95%      60-80%         90-95%           100%*       70-85%       99%+
+                      %
+ Cost per             ₹0.15-     ₹0.01-0.    Free**         ₹0.30-0.80       Free        ₹1.50-3.     Free
+ Message              0.25       05                                                      00
+ Regulatory           TRAI       CAN-S       OS             WhatsApp         None        TRAI         None
+ Constraint           DND        PAM         Perms          TOS                          DND
+ Rich Content         160        Full        Title+Bo       Media+Btn        Full UI     Voice        JSON
+                      chars      HTML        dy             s                            Only
+ User Must Be         No         No          No***          No               Yes         Must         Server-sid
+ Online Answer e
+* When the user opens the app. ** FCM/APNs have generous free tiers. *** Stored by
+FCM/APNs for limited time.
+
+A3.2 Channel Routing Decision Engine
+The routing engine must make channel selection decisions based on multiple factors evaluated in
+a priority-weighted scoring model:
+
+Priority 1: Regulatory Mandate (Non-Negotiable)
+If an event has a regulatory channel requirement (e.g., SEBI mandates SMS for margin calls),
+that channel MUST be used regardless of user preferences. The routing engine must have a
+regulatory override layer that supersedes all other routing logic.
+Priority 2: User Preferences (Configurable)
+Users can specify channel preferences per event category. A user might want transaction alerts
+via push but market updates via email digest. The preference system must support granular
+per-category, per-channel configurations with sensible defaults.
+
+----- Page 10 -----
+
+Priority 3: Delivery Optimisation (Intelligent)
+Based on historical delivery data, the engine should prefer channels with higher delivery rates for
+each user. If a user consistently ignores push notifications but opens WhatsApp messages, the
+engine should route non-regulatory notifications to WhatsApp. This requires maintaining
+per-user, per-channel engagement metrics.
+Priority 4: Cost Optimisation (Business Logic)
+When multiple channels have similar delivery characteristics, prefer the lower-cost option. Route
+non-urgent notifications to email or in-app rather than SMS. Implement cost budgets per user per
+day/month to prevent runaway notification costs.
+
+A3.3 Delivery Provider Integration Patterns
+Your system must abstract delivery providers behind a unified interface. Each provider
+implementation must handle:
+    ● Authentication (API keys, OAuth tokens, webhook signatures)
+
+    ● Rate limiting (provider-specific throttling with backoff)
+
+    ● Response parsing (delivery receipts, failure codes, status callbacks)
+
+    ● Failover (primary → secondary provider per channel)
+
+    ● Circuit breaking (disable a provider if failure rate exceeds threshold)
+
+    interface DeliveryProvider {
+      send(notification: PreparedNotification):
+    Promise<DeliveryResult>;
+      getStatus(externalId: string): Promise<DeliveryStatus>;
+      validateRecipient(address: string):
+    Promise<ValidationResult>;
+      getQuota(): Promise<QuotaInfo>;
+    }
+
+----- Page 11 -----
+
+SECTION A4: TEMPLATE ENGINE & PERSONALISATION
+
+A4.1 Template Architecture
+The template engine is the bridge between raw event data and user-facing messages. It must
+support:
+   ● Handlebars/Mustache-style variable interpolation for dynamic content injection
+
+   ● Conditional rendering based on event attributes (e.g., show P&L only if user has the
+       holding)
+
+   ● Localisation with i18n support for at minimum English, Hindi, Marathi, Tamil, and
+       Telugu
+
+   ● Channel-specific formatting (160-char SMS vs. rich HTML email vs. JSON push
+       payload)
+
+   ● Template versioning with A/B testing capability
+
+   ● Fallback chains: if a localised template is missing, fall back to English
+
+A4.2 Template Schema Design
+Each template must be defined as a configuration object, not hardcoded:
+   {
+     "template_id": "TXNX-001-v2",
+     "event_type": "TXNX-001",
+     "version": 2,
+     "channels": {
+       "sms": {
+         "body": "{{stock_name}} BUY executed: {{qty}} shares @
+   {{price}}. Total: {{total}}. Portfolio: {{portfolio_value}}.
+   -{{app_name}}",
+         "max_length": 160,
+         "sender_id": "ZTHETA"
+       },
+       "email": {
+         "subject": "Order Executed: {{qty}} {{stock_name}} @
+   {{price}}",
+         "html_template": "templates/txnx-001/email.hbs",
+         "text_fallback": "templates/txnx-001/email.txt"
+       },
+       "push": {
+
+----- Page 12 -----
+
+"title": "Buy Order Executed",
+         "body": "{{qty}} {{stock_name}} @ ₹{{price}}",
+         "data": { "action": "open_portfolio", "order_id":
+   "{{order_id}}" }
+       },
+       "whatsapp": {
+         "template_name": "order_executed_v2",
+         "language": "{{user_language}}",
+         "components": [{ "type": "body", "parameters":
+   ["{{stock_name}}", "{{qty}}", "{{price}}"] }]
+       }
+     },
+     "personalisation_fields": ["stock_name", "qty", "price",
+   "total", "portfolio_value", "app_name", "order_id",
+   "user_language"],
+     "localisation": {
+       "hi": { "sms": { "body": "{{stock_name}} खरीद आदेश पूरा:
+   {{qty}} शेयर @ {{price}}..." } }
+     }
+   }
+
+A4.3 Personalisation Pipeline
+Personalisation goes beyond simple variable substitution. The engine must:
+   ● Resolve user context: name, language preference, timezone, account type, risk profile
+
+   ● Compute derived fields: P&L calculation, portfolio impact %, tax implications
+
+   ● Apply formatting rules: currency formatting per locale (₹1,00,000 vs $100,000), date
+       formatting
+
+   ● Truncate gracefully: SMS body must fit 160 chars; if personalised content exceeds,
+       truncate intelligently with ellipsis and a link
+   ● Handle missing data: if a personalisation field is null, use a sensible default or omit the
+       section
+
+----- Page 13 -----
+
+SECTION A5: USER PREFERENCE MANAGEMENT
+
+A5.1 Preference Hierarchy
+User preferences operate in a layered hierarchy with inheritance and override capabilities:
+
+   ● Layer 1 (System Defaults): Applied to all users. Defines the baseline notification
+       behaviour for each event type. Example: all CRITICAL events use SMS + Push.
+
+   ● Layer 2 (Segment Overrides): Applied based on user segments (e.g., premium users,
+       active traders, passive investors). Premium users might get WhatsApp for all events.
+   ● Layer 3 (User Explicit Preferences): User-configured preferences from the settings
+       screen. A user can disable email for market updates but keep it for transaction
+       confirmations.
+
+   ● Layer 4 (Regulatory Override): Non-negotiable requirements that override all user
+       preferences. SEBI-mandated notifications CANNOT be disabled by the user.
+
+A5.2 Preference Data Model
+
+   CREATE TABLE user_preferences (
+     user_id UUID NOT NULL REFERENCES users(id),
+     event_category VARCHAR(10) NOT NULL, -- e.g., 'TXNX',
+   'RISK', 'SIPX'
+     event_type VARCHAR(10), -- NULL means all events in category
+     channel VARCHAR(20) NOT NULL, -- 'sms', 'email', 'push',
+   'whatsapp', 'in_app'
+     enabled BOOLEAN NOT NULL DEFAULT TRUE,
+     quiet_hours_override BOOLEAN DEFAULT FALSE, -- can this
+   bypass quiet hours?
+     digest_mode VARCHAR(20) DEFAULT 'immediate', -- 'immediate',
+   'hourly', 'daily'
+     priority_override INTEGER, -- user can upgrade/downgrade
+   priority
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     PRIMARY KEY (user_id, event_category, COALESCE(event_type,
+   '*'), channel)
+   );
+
+----- Page 14 -----
+
+SECTION A6: TRAI DND COMPLIANCE & FREQUENCY CAPPING
+
+A6.1 TRAI DND Registry Compliance
+India's Telecom Regulatory Authority (TRAI) mandates compliance with the National Do Not
+Call (DND) registry for all commercial communications sent via SMS or voice. Your system
+MUST implement:
+    ● DND Registry Lookup: Before sending ANY SMS, check the user's DND status against
+        the scrubbing database. Maintain a local cache refreshed daily from the operator-provided
+        DND list.
+
+    ● DND Category Classification: TRAI defines seven DND preference categories
+        (Banking/Insurance/Financial Products, Real Estate, Education, Health, Consumer
+        Goods, Communication/Broadcasting, Tourism). Financial notifications fall under
+        Category 1 (Banking/Insurance/Financial Products). Users who have opted into Category
+        1 can receive transactional AND promotional financial messages.
+    ● Transactional vs Promotional: Transactional messages (order confirmations, OTPs,
+        margin calls) are generally exempt from DND. However, promotional messages (SIP
+        step-up suggestions, new fund recommendations) are NOT exempt. Your system must
+        classify each notification as TRANSACTIONAL or PROMOTIONAL and apply DND
+        filtering accordingly.
+    ● Consent Management: Maintain explicit opt-in records with timestamps. For WhatsApp,
+        maintain separate opt-in as per WhatsApp Business Policy. For email, comply with the
+        Information Technology Act 2000 and its amendments regarding electronic consent.
+
+A6.2 Frequency Capping Engine
+Frequency capping prevents notification fatigue - the primary driver of the 23% opt-out rate in
+the simulation scenario. Implement multi-dimensional capping:
+
+ Cap Dimension                 Limit                        Window                        Override
+                                                                                          Condition
+ Global per-user daily         Max 12                       Rolling 24 hours              CRITICAL events
+                               notifications/day bypass
+ Per-channel daily             SMS: 5, Push: 8,             Rolling 24 hours              Regulatory
+                               Email: 3 mandates bypass
+ Per-category hourly           Max 3 per                    Rolling 60 minutes            Margin calls always
+                               category/hour sent
+ Cooldown between              Min 15 minutes gap           Per event type                Price alerts
+ same-type configurable
+
+----- Page 15 -----
+
+Weekly digest                    If > 8/day, suggest              Rolling 7 days                   User can override
+ threshold digest
+
+A6.3 Quiet Hours Enforcement
+Quiet hours prevent notifications during user-specified rest periods. Default quiet hours are 21:00
+– 08:00 in the user's timezone. Implementation requirements:
+    ● Per-user timezone resolution (store as IANA timezone, e.g., 'Asia/Kolkata')
+
+    ● Customisable quiet hours per user with a minimum 6-hour enforced quiet window
+
+    ● Queue notifications during quiet hours and deliver at the start of the active window
+    ● CRITICAL events (margin calls, security alerts) bypass quiet hours with an audit log
+         entry
+
+    ● Aggregate queued notifications into a morning digest if count exceeds 5
+
+----- Page 16 -----
+
+SECTION A7: DELIVERY TRACKING & ANALYTICS PIPELINE
+
+A7.1 Notification Lifecycle State Machine
+Every notification transitions through a defined state machine. Your implementation must track
+and persist every state transition:
+
+    CREATED → ENRICHED → ROUTED → QUEUED → SENT → DELIVERED → READ
+                                        │         │         │
+                                        ├─ CAPPED  ├─ FAILED  ├─
+    BOUNCED
+                                        ├─ QUIET   ├─ RETRYING
+                                        └─ DND     └─ DLQ
+
+Each state transition must be recorded with a timestamp, the actor (system component), and any
+relevant metadata (e.g., failure reason, retry count, provider response).
+
+A7.2 Analytics Metrics
+The analytics pipeline must compute and expose the following metrics in real-time (< 30 second
+lag) and historical (batch) modes:
+    ● Delivery Rate: Percentage of notifications successfully delivered per channel, event type,
+        and time period
+
+    ● Open/Read Rate: Percentage of delivered notifications that were opened (email) or read
+        (push, in-app)
+
+    ● Click-Through Rate: For notifications with action buttons/links, the percentage that
+        resulted in a user action
+
+    ● Time-to-Delivery: P50, P95, P99 latency from event occurrence to delivery confirmation
+        per channel
+
+    ● Failure Rate: Percentage of notifications that ended in FAILED or DLQ state, broken
+        down by failure reason
+    ● Opt-Out Rate: Rolling 30-day opt-out rate per channel and event category (target: reduce
+        from 23% to < 8%)
+
+    ● Cost per Notification: Average cost per delivered notification per channel
+
+    ● Frequency Cap Hit Rate: How often notifications are being capped (indicates potential
+        over-notification)
+
+----- Page 17 -----
+
+SECTION A8: DATABASE SCHEMA DESIGN
+
+A8.1 Core Tables
+Your PostgreSQL schema must support the full notification lifecycle with proper indexing for
+query performance:
+
+   -- Core notification table (partitioned by created_at for
+   time-series queries)
+   CREATE TABLE notifications (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     event_type VARCHAR(10) NOT NULL,
+     event_id VARCHAR(50) NOT NULL, -- external event reference
+     user_id UUID NOT NULL REFERENCES users(id),
+     channel VARCHAR(20) NOT NULL,
+     priority INTEGER NOT NULL DEFAULT 5, -- 1=CRITICAL, 5=LOW
+     status VARCHAR(20) NOT NULL DEFAULT 'CREATED',
+     template_id VARCHAR(50) NOT NULL,
+     template_version INTEGER NOT NULL,
+     personalisation_data JSONB NOT NULL,
+     rendered_content JSONB, -- after template rendering
+     provider VARCHAR(30), -- delivery provider used
+     external_id VARCHAR(100), -- provider's message ID
+     delivery_attempts INTEGER DEFAULT 0,
+     max_retries INTEGER DEFAULT 3,
+     next_retry_at TIMESTAMPTZ,
+     delivered_at TIMESTAMPTZ,
+     read_at TIMESTAMPTZ,
+     failed_reason TEXT,
+     cost_paisa INTEGER, -- cost in paisa for billing
+     metadata JSONB, -- extensible metadata
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   ) PARTITION BY RANGE (created_at);
+
+   -- State transition audit log
+   CREATE TABLE notification_state_log (
+     id BIGSERIAL PRIMARY KEY,
+     notification_id UUID NOT NULL,
+
+----- Page 18 -----
+
+from_status VARCHAR(20),
+     to_status VARCHAR(20) NOT NULL,
+     actor VARCHAR(50) NOT NULL, -- e.g., 'routing_engine',
+   'sms_provider', 'retry_worker'
+     metadata JSONB,
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );
+   CREATE INDEX idx_nsl_notification ON
+   notification_state_log(notification_id);
+   CREATE INDEX idx_nsl_created ON
+   notification_state_log(created_at);
+
+   -- Dead Letter Queue
+   CREATE TABLE dead_letter_queue (
+     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     notification_id UUID NOT NULL REFERENCES notifications(id),
+     original_event JSONB NOT NULL,
+     failure_reason TEXT NOT NULL,
+     retry_count INTEGER NOT NULL,
+     last_error TEXT,
+     resolved BOOLEAN DEFAULT FALSE,
+     resolved_by VARCHAR(50),
+     resolved_at TIMESTAMPTZ,
+     resolution_action VARCHAR(50), -- 'retried', 'discarded',
+   'manual_send'
+     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+   );
+
+A8.2 Indexing Strategy
+Proper indexing is critical for a system processing 2M+ notifications daily. Your schema must
+include:
+   ● Composite index on (user_id, status, channel) for user notification queries
+   ● Partial index on (status) WHERE status IN ('QUEUED', 'RETRYING') for worker
+       queries
+
+   ● BRIN index on created_at for time-range scans on the partitioned table
+
+   ● GIN index on personalisation_data for JSONB queries
+
+   ● Index on (event_type, created_at) for analytics aggregations
+
+----- Page 19 -----
+
+SECTION A9: RETRY STRATEGY & DEAD LETTER QUEUE
+
+A9.1 Exponential Backoff with Jitter
+Failed deliveries must be retried with exponential backoff to avoid overwhelming providers
+during partial outages:
+    retryDelay = min(baseDelay * 2^attempt + randomJitter(0,
+    1000), maxDelay)
+    // baseDelay: 1000ms, maxDelay: 300000ms (5 minutes)
+    // Attempt 1: ~1-2 seconds
+    // Attempt 2: ~2-3 seconds
+    // Attempt 3: ~4-5 seconds
+    // Attempt 4: ~8-9 seconds
+    // Attempt 5: ~16-17 seconds (then move to DLQ)
+
+Different event priorities have different retry configurations:
+ Priority                  Max Retries                Base Delay                Max Delay
+ CRITICAL (1)              10                         500ms                     60 seconds
+ HIGH (2)                  5                          1 second                  5 minutes
+ MEDIUM (3)                3                          5 seconds                 30 minutes
+ LOW (5)                   2                          30 seconds                2 hours
+
+----- Page 20 -----
+
+SECTION A10: SECURITY CONSIDERATIONS
+
+A10.1 API Security
+The notification engine exposes multiple API surfaces that must be secured against common
+attack vectors. Given that the system handles financial data including transaction amounts,
+portfolio values, and personal identifiers, security is not an afterthought but a core architectural
+requirement.
+A. Authentication & Authorisation
+All API endpoints must be protected with JWT-based authentication. Implement role-based
+access control (RBAC) with at minimum three roles: ADMIN (full system access including DLQ
+management and analytics), OPERATOR (read-only analytics, DLQ viewing), and SERVICE
+(machine-to-machine authentication for internal microservices). JWTs must have a maximum
+TTL of 1 hour with refresh token rotation.
+B. Input Validation & Sanitisation
+Every API endpoint must validate all inputs against strict schemas using Zod or Joi. Reject
+requests with unexpected fields (no allowUnknown). For template personalisation data, sanitise
+all user-provided strings to prevent template injection attacks. Handlebars templates must use
+triple-brace escaping {{{field}}} only when absolutely necessary for HTML content, and
+double-brace {{field}} (which auto-escapes HTML) for all other contexts.
+C. Rate Limiting on API Endpoints
+Implement per-IP and per-user rate limiting using Redis. Suggested limits: 100 requests/minute
+for standard API calls, 1000 requests/minute for webhook callbacks (delivery receipts), 10
+requests/minute for preference updates. Use sliding window rate limiting (not fixed window) to
+prevent burst attacks at window boundaries.
+D. Secrets Management
+All provider API keys, database credentials, and JWT signing keys must be managed through
+environment variables. Never hardcode secrets. In production, use a secrets manager (AWS
+Secrets Manager, HashiCorp Vault). For this project, use .env files locally with .env.example
+committed (no values) and .env in .gitignore.
+
+A10.2 Data Privacy & PII Handling
+The notification system processes Personally Identifiable Information (PII) including phone
+numbers, email addresses, and financial data. Your implementation must:
+    ● Encrypt PII at rest in the database using column-level encryption for phone_number and
+         email fields
+
+    ● Mask PII in logs: phone numbers displayed as +91XXXX1234, emails as
+         s***@domain.com
+
+----- Page 21 -----
+
+● Implement data retention policies: notification content older than 90 days should have
+         personalisation_data scrubbed while retaining metadata for analytics
+
+    ● Support GDPR-style right-to-erasure: provide an API endpoint that anonymises all
+         notification records for a given user
+
+    ● Ensure webhook callbacks from providers are verified using signature validation before
+         processing
+
+A10.3 Infrastructure Security
+Your Docker Compose configuration must follow security best practices:
+    ● Run application containers as non-root user (USER node in Dockerfile)
+
+    ● Pin dependency versions in package-lock.json (no floating version ranges in production)
+
+    ● Configure PostgreSQL with SSL for client connections
+
+    ● Enable Redis AUTH and disable dangerous commands (FLUSHALL, FLUSHDB,
+         KEYS) in production config
+
+    ● Use Docker secrets or environment variables for all credentials; never bake credentials
+         into images
+
+    ● Set resource limits (CPU, memory) in Docker Compose to prevent resource exhaustion
+
+----- Page 22 -----
+
+SECTION A11: MONITORING & OBSERVABILITY
+
+A11.1 The Three Pillars of Observability
+For a notification engine processing 2M+ messages daily, observability is critical for detecting
+and diagnosing issues before they impact users. Your system must implement all three pillars:
+Pillar 1: Metrics (Prometheus-compatible)
+Expose a /metrics endpoint in Prometheus text format. Required metrics:
+    ● notification_events_received_total (counter, labels: event_type, priority)
+
+    ● notification_delivery_total (counter, labels: channel, provider, status)
+    ● notification_delivery_latency_seconds (histogram, labels: channel, priority)
+
+    ● notification_frequency_cap_hits_total (counter, labels: cap_type, event_type)
+
+    ● notification_dnd_blocks_total (counter, labels: classification)
+
+    ● notification_dlq_depth (gauge)
+
+    ● notification_retry_total (counter, labels: attempt, provider)
+
+    ● kafka_consumer_lag (gauge, labels: topic, partition, consumer_group)
+    ● delivery_provider_circuit_state (gauge, labels: provider) — 0=CLOSED,
+         1=HALF_OPEN, 2=OPEN
+
+Pillar 2: Structured Logging
+Every log entry must be a JSON object with at minimum: timestamp (ISO 8601), level
+(error/warn/info/debug), message, correlation_id (traces notification across services),
+service_name, and contextual fields relevant to the log event. Log volume management is critical
+at 2M+ daily messages — use DEBUG level only in development, INFO in staging, WARN in
+production.
+Pillar 3: Distributed Tracing
+Implement correlation IDs that follow a notification from event ingestion through to delivery
+confirmation. The correlation ID must be: generated at event ingestion (UUID v4), propagated
+through Kafka message headers, included in all log entries for that notification, passed to
+delivery providers where supported, and stored in the notification record for end-to-end trace
+reconstruction.
+
+----- Page 23 -----
+
+A11.2 Alerting Rules
+Define alerting thresholds for critical system health metrics:
+ Alert Name                              Condition                               Severity
+ HighDLQDepth                            DLQ depth > 100 for > 5                 CRITICAL - Page on-call
+                                         minutes engineer
+ ProviderCircuitOpen                     Any provider circuit breaker            HIGH - Notify operations
+                                         in OPEN state channel
+ DeliveryLatencySpike                    P99 latency > 30 seconds for            CRITICAL - Page on-call
+                                         CRITICAL events engineer
+ HighFailureRate                         Delivery failure rate > 5% in           HIGH - Notify operations
+                                         10-minute window channel
+ KafkaConsumerLag                        Consumer lag > 10,000                   HIGH - Notify operations
+                                         messages for > 5 minutes channel
+ FrequencyCapExhaustion                  > 50% of users hitting daily            MEDIUM - Review
+                                         cap notification strategy
+ DNDViolationDetected                    Any DND violation detected              CRITICAL - Page on-call +
+                                                                                 notify compliance
+
+----- Page 24 -----
+
+SECTION A12: SYSTEM DESIGN INTERVIEW PREPARATION
+
+A12.1 Questions the Assessment Panel Will Ask
+During the assessment interview, the Customer Retention Board will ask system design questions
+about your implementation. Prepare detailed answers for the following:
+Question 1: How does your system handle a Kafka partition rebalance during peak load?
+Expected depth: Explain consumer group rebalancing, what happens to in-flight messages, how
+your system handles duplicate processing during rebalance, and what consumer configuration
+parameters you tuned to minimise rebalance duration. Mention session.timeout.ms,
+heartbeat.interval.ms, max.poll.interval.ms, and partition.assignment.strategy.
+Question 2:     Walk me through          exactly what happens when a              margin call event enters the
+system.
+Expected depth: Trace the event from Kafka ingestion through enrichment, DND check (explain
+why transactional margin calls bypass DND), preference resolution (explain regulatory override),
+template rendering (with personalisation in user's language), channel routing (simultaneous SMS
++ push + in-app), delivery provider selection, retry on failure, escalation to call queue if all
+channels fail. Include timing expectations at each stage.
+Question 3: How would you scale this system from 2M to 20M notifications daily?
+Expected depth: Discuss Kafka partition scaling, consumer group parallelism, database read
+replicas for analytics queries, Redis Cluster for distributed rate limiting, horizontal scaling of
+notification workers, and the specific bottlenecks you identified in your load testing that would
+need to be addressed.
+Question 4: What happens if Redis goes down? How does your frequency capping
+degrade?
+Expected depth: Explain your fallback strategy. Options include: bypass capping (risky), use a
+local in-memory LRU cache with approximate counts (eventual consistency), or fail closed and
+queue notifications until Redis recovers. Discuss the trade-offs of each approach and which you
+implemented and why.
+Question 5: Show me your database query for generating the daily delivery rate report.
+What is its execution plan?
+Expected depth: Write the actual SQL query, explain the execution plan from EXPLAIN
+ANALYZE, show how your indexes support the query, explain why you chose the partitioning
+strategy you did, and estimate query performance at 30-day data volume.
+
+----- Page 25 -----
+
+SECTION A13: DELIBERATE ERRORS IN THIS DOCUMENT
+This training guide contains five (5) deliberate errors in the technical specifications. Finding and
+documenting these errors in your README.md under a section titled 'Document Error Log' will
+earn bonus points. These errors test your attention to detail and domain knowledge. They may be
+in:
+    ● Event taxonomy definitions (incorrect priority levels, wrong regulatory classifications)
+
+    ● Database schema definitions (missing constraints, incorrect data types)
+
+    ● API specification details (incorrect HTTP methods, inconsistent endpoint naming)
+    ● Frequency capping logic (mathematically impossible configurations)
+
+    ● Retry strategy parameters (configurations that would cause harmful behaviour)
+

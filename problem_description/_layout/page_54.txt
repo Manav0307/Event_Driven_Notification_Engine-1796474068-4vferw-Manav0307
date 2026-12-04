@@ -1,0 +1,42 @@
+PART E: NO-CODE TOOLS & PLATFORMS GUIDE
+
+SECTION E1: REQUIRED TECHNOLOGY STACK
+
+ Category                     Required Tool                          Purpose
+ Runtime                      Node.js 20 LTS + TypeScript            Server-side runtime with strict
+                              5.x                                    typing
+ Framework                    Express.js or Fastify                  HTTP API framework (Fastify
+                                                                     preferred for performance)
+ Database                     PostgreSQL 15+                         Primary data store with partitioning
+                                                                     and JSONB support
+ Cache / State                Redis 7+                               Rate limiting, caching, frequency
+                                                                     caps, sorted set queues
+ Event Streaming              Apache Kafka (Confluent)               Event bus for ingestion, fan-out, and
+                                                                     replay
+ Message Queue                RabbitMQ 3.12+                         Delivery routing with priority
+                                                                     queues and DLQ
+ ORM / Query                  Prisma or Knex.js                      Type-safe database access with
+ Builder                                                             migrations
+ SMS Provider                 MSG91 / Twilio (sandbox)               SMS delivery with DLR callbacks
+ Email Provider               Nodemailer + Ethereal                  Email delivery with HTML
+                                                                     templates
+ Push Provider                FCM (Firebase Cloud                    Push notification delivery
+                              Messaging)
+ Template Engine              Handlebars.js                          Template rendering with helpers
+ Testing                      Jest + Supertest                       Unit, integration, and API testing
+ Load Testing                 k6 or Artillery                        Performance and stress testing
+ Containerisation             Docker + Docker Compose                Local development and CI
+                                                                     environments
+ CI/CD                        GitHub Actions                         Automated testing and build
+                                                                     pipeline
+ Documentation                OpenAPI 3.0 + Swagger UI               API documentation
+ Diagramming                  Draw.io / Mermaid                      Architecture and sequence diagrams
+ DB Design                    dbdiagram.io                           ER diagram and schema
+                                                                     documentation
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 54

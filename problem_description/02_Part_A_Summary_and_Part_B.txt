@@ -1,0 +1,314 @@
+EVENT-DRIVEN NOTIFICATION ENGINE WITH MULTI-CHANNEL DELIVERY
+Source: ZeTheta_Event_Driven_Notification_Engine.pdf
+This file summarises what Part A established, then extracts Part B,
+Gamified Simulation Business Concept (pages 26–32).
+
+================================================================================
+WHAT PART A HAS DONE
+=====================
+
+Part A (pages 3–25) is the training guide for the Event-Driven Notification Engine. It does not
+ask you to build the system yet. It defines the architecture, the financial domain, and the
+engineering rules the later parts assume you will implement.
+
+It teaches event-driven architecture as the core model: producers and consumers are decoupled,
+financial events are asynchronous and time-sensitive, and a price alert for a large audience must
+fan out in parallel. The patterns it requires are event sourcing (an immutable audit log that can
+be replayed), CQRS (a write path for ingestion and a read path for dashboards), the saga pattern
+for multi-channel delivery with fallbacks, and a dead-letter queue for messages that exhaust
+their retries. It compares three brokers and assigns each a job: Kafka as the primary ingestion
+bus, RabbitMQ for delivery routing, priority queues, and the DLQ, and Redis Streams for
+low-latency work, rate limits, caches, and counters.
+
+It then fixes the domain model. More than 25 financial events are grouped into five families,
+each with a code, urgency, regulatory status, allowed channels, latency budget, and
+personalisation fields:
+
+- TXNX — transaction events (order executed or rejected, dividend credited, funds deposited)
+- RISK — margin and portfolio-risk events, including margin calls that must arrive in seconds
+- SIPX — SIP and investment events (reminders, step-ups, goal milestones)
+- MKTX — market and price events (price alerts, circuit breakers, open/close, 52-week marks, earnings)
+- REGX — regulatory events (KYC expiry, nominee updates, contract notes, tax statements, policy changes)
+
+On top of that taxonomy, Part A specifies how a notification is actually sent. A channel matrix
+covers SMS, email, push, WhatsApp, in-app, IVR/call, and webhooks, with delivery time, cost,
+regulatory limits, and rich-content limits. Routing is a four-level decision: regulatory mandate
+overrides everything, then the user's per-category preference, then historical delivery and
+engagement, then cost. Providers sit behind one interface (send, status, recipient validation,
+quota) with rate limits, failover, and circuit breakers.
+
+The message itself comes from a template engine, not from hardcoded strings. Templates use
+Handlebars-style interpolation, conditionals, versioning, A/B tests, and channel-specific
+formats, with localisation for English, Hindi, Marathi, Tamil, and Telugu and a fallback to
+English. User preferences are layered: system defaults, segment overrides, explicit user
+settings, and a regulatory override that the user cannot switch off.
+
+Compliance is treated as part of the pipeline. Before any SMS, the system must check the TRAI
+DND registry, distinguish transactional messages (generally exempt) from promotional ones (not
+exempt), and keep consent records, including a separate WhatsApp opt-in. Frequency caps limit
+how often a user can be notified, and quiet hours (default 21:00–08:00 in the user's timezone)
+queue non-critical messages for later. Critical events such as margin calls bypass quiet hours
+and are audit-logged.
+
+Every notification moves through a state machine:
+CREATED → ENRICHED → ROUTED → QUEUED → SENT → DELIVERED → READ, with side states for capped,
+quiet-hours hold, DND block, retry, bounce, failure, and DLQ. An analytics pipeline must expose
+delivery rate, open/read rate, click-through, latency percentiles, failure rate, opt-out rate,
+cost, and cap-hit rate, in near real time and in batch.
+
+The data layer is PostgreSQL, partitioned and indexed for the notification lifecycle, with JSONB
+for personalisation. Failed sends use exponential backoff with jitter; retry budgets differ by
+priority, and exhausted retries land in the DLQ. Security covers JWT and role-based access,
+schema validation, template-injection protection, API rate limits, PII handling, and
+infrastructure controls. Observability requires Prometheus-style metrics, structured logs, and
+alerting. The section closes with system-design questions an assessment panel is expected to
+ask (Kafka rebalance, a full margin-call trace, scaling from 2 million to 20 million
+notifications a day, Redis failure, and the SQL behind a delivery-rate report).
+
+Finally, Part A states that the guide itself contains five deliberate errors — in the event
+taxonomy, the database schema, the API specification, the frequency-cap logic, or the retry
+parameters. Finding and documenting them in README.md under "Document Error Log" earns bonus
+points.
+
+Taken together, Part A is the specification: what events exist, which channel may carry them,
+how preferences and Indian telecom rules constrain delivery, and how the system must stay
+observable, auditable, and recoverable when a provider or broker fails.
+
+================================================================================
+PART B — GAMIFIED SIMULATION BUSINESS CONCEPT (pages 26–32)
+================================================================================
+
+----- Page 26 -----
+
+PART B: GAMIFIED SIMULATION BUSINESS CONCEPT
+
+Note on the Simulation Concept: The gamified simulation concept presented in this section is
+provided as a reference framework. Students may choose to follow this concept or design their
+own original gamified simulation - with a different name, structure, narrative, or game
+mechanics - as long as it meets the assessment criteria outlined in Part F.
+
+SECTION B1: SIMULATION SCENARIO - “NOTIFY OR DIE”
+
+B1.1 The Crisis
+You are the newly appointed Back-End Lead at WealthBridge, a wealth management app serving
+4.2 million users. The app manages ₹32,000 crore in assets and sends 2.1 million notifications
+daily across SMS, email, push, WhatsApp, and in-app channels.
+The board has called an emergency meeting. The metrics are alarming:
+    ● 23.4% opt-out rate (industry average: 8-12%) -the company is haemorrhaging users
+
+    ● 18.7% of margin calls are delivered AFTER the auto-square-off deadline - causing ₹4.7
+         crore in customer losses last quarter
+
+    ● Customer NPS has dropped from +42 to -8 in six months
+
+    ● TRAI has issued a show-cause notice for 12,847 DND violations in the last 90 days, with
+         a potential fine of ₹50 lakh per violation
+
+    ● The current monolithic notification system crashes during market volatility, causing
+         100% notification blackout for 15-45 minutes
+    ● SMS costs have ballooned to ₹18.3 lakh/month due to indiscriminate channel selection
+
+The “Customer Retention Board” (your evaluation panel) has given you 15 days to design and
+implement a replacement system. If you fail, the company faces regulatory action, customer
+attrition, and potential licence revocation.
+B1.2 The Event Logs
+You receive the following production data dumps for analysis (simulated datasets you must
+create):
+    ● notification_events.csv: 500,000 rows of the last 30 days' notification events with
+         event_type, user_id, channel, status, timestamps, and failure reasons
+
+    ● user_complaints.csv: 15,000 user complaint records categorised by complaint_type
+         (too_many, irrelevant, wrong_time, wrong_channel, missing_notification)
+
+----- Page 27 -----
+
+● delivery_performance.csv: Per-provider delivery metrics for the last 90 days showing
+         latency distributions, failure rates, and cost data
+
+    ● dnd_violations.csv: The 12,847 DND violation records with root cause analysis
+B1.3 Success Metrics
+The Customer Retention Board evaluates your system against these quantified targets:
+
+ Metric                                   Current (Failing)                         Target (Your System)
+ Opt-Out Rate                             23.4%                                     < 8% within 90 days
+ Critical Notification                    47 seconds                                < 10 seconds
+ Latency (P99)
+ DND Violations/Month                     4,282                                     Zero
+ Delivery Rate (Critical)                 81.3%                                     > 99.5%
+ System Uptime                            97.2% (crashes during                     99.95%
+                                          volatility)
+ Monthly SMS Cost                         ₹18.3 lakh                                < ₹6 lakh
+ User Engagement (open                    12.4%                                     > 45%
+ rate)
+
+----- Page 28 -----
+
+SECTION B2: ARCHITECTURE CHALLENGE BOARD
+
+B2.1 Challenge 1: The Market Crash Scenario
+Simulate a market crash where Nifty drops 8% in 30 minutes. Your system must handle:
+    ● 450,000 price alert notifications triggered simultaneously
+
+    ● 28,000 margin call notifications with < 10 second delivery requirement
+
+    ● 3,200 position squared-off notifications
+
+    ● All while maintaining zero DND violations and respecting quiet hours for non-critical
+         events
+Document how your architecture handles this burst without message loss, priority inversion, or
+cascading failure.
+
+B2.2 Challenge 2: The Provider Outage
+Your primary SMS provider (MSG91) goes down at 10:15 AM during a trading session. 35,000
+SMS notifications are queued. Your system must:
+    ● Detect the outage within 30 seconds via circuit breaker pattern
+
+    ● Failover to the secondary SMS provider (Twilio) without message duplication
+
+    ● Reroute non-critical SMS to WhatsApp as a fallback channel
+
+    ● Alert operations team via a separate alerting channel
+
+    ● Resume MSG91 traffic once health check passes, without double-sending
+
+B2.3 Challenge 3: The Compliance Audit
+TRAI auditors request a report showing every SMS sent in the last 90 days, with proof that DND
+status was checked before each send. Your system must produce:
+    ● Audit trail for every notification showing DND check timestamp and result
+
+    ● Consent records for every user who received promotional messages
+
+    ● Delivery receipts with timestamps proving margin calls were sent within SEBI timelines
+
+    ● Complete notification state history for any given notification ID
+
+----- Page 29 -----
+
+B2.4 Challenge 4: The Notification Storm
+A bug in the market data feed sends 500 duplicate price alert events for the same stock in 10
+seconds. Without proper deduplication, 500 × 150,000 watching users = 75 million notifications.
+Your system must:
+    ● Detect and deduplicate the burst within the ingestion layer using event fingerprinting
+
+    ● Implement idempotency keys based on (event_type + source_entity_id +
+         timestamp_window)
+
+    ● Ensure only ONE notification per user per stock per event window reaches the routing
+         stage
+
+    ● Log the deduplication event with metrics: events received, events deduplicated, events
+         passed through
+
+    ● Generate an automated incident report for the data team showing the duplicate event
+         pattern
+Document the exact Redis data structures and TTL configurations you use for deduplication.
+Explain why your approach prevents both duplicate sends AND missed legitimate events.
+
+B2.5 Challenge 5: The Multi-Language Emergency
+RBI announces an emergency rate hike at 2:30 PM on a Tuesday. A regulatory notification
+(REGX-005) must be sent to all 4.2 million users within 4 hours. The catch: 42% of users prefer
+Hindi, 18% prefer Marathi, 12% prefer Tamil, 8% prefer Telugu, and 20% prefer English. Your
+system must:
+    ● Render 4.2 million personalised notifications across 5 languages and 5 channels
+
+    ● Prioritise delivery to users with active margin positions (they are most affected)
+
+    ● Respect all frequency caps and quiet hours while still achieving 100% delivery within 4
+         hours
+    ● Handle template rendering at scale without blocking the critical notification pipeline
+
+    ● Track per-language delivery rates to ensure no language cohort is systematically delayed
+
+Calculate the throughput requirements: 4.2M notifications / 4 hours = 1,050,000 per hour =
+17,500 per minute = 292 per second sustained. Document how your architecture achieves this
+throughput.
+
+----- Page 30 -----
+
+SECTION B3: SIMULATION SCORING SYSTEM
+
+B3.1 Architecture Score (300 points)
+The Customer Retention Board evaluates your architecture against industry best practices:
+
+ Architecture Criterion                                       Points                        How Evaluated
+ Clean separation of concerns (ingestion,                     60                            Code review
+ routing, delivery, analytics are independent)
+ Proper use of message brokers (Kafka for                     60                            Architecture docs
+ streaming, RabbitMQ for routing)
+ Database design supports query patterns                      50                            Schema + EXPLAIN
+ (partitioning, indexing, JSONB)
+ Error handling at every layer with no silent                 50                            Code review
+ failures
+ Scalability: system can scale horizontally by                40                            Load test results
+ adding consumers
+ Security: no vulnerabilities in OWASP Top 10                 40                            Security scan
+ categories
+
+B3.2 Operational Resilience Score (200 points)
+Evaluated through simulated failure injection during assessment:
+    ● Database connection pool exhaustion: does the system degrade gracefully or crash? (50
+         points)
+
+    ● Redis unavailability: does frequency capping fail open or fail closed, and is the decision
+         documented? (50 points)
+
+    ● Kafka broker failure: do in-flight messages survive and resume processing? (50 points)
+    ● SMS provider returning 500 errors: does circuit breaker activate within configured
+         threshold? (50 points)
+
+B3.3 Business Impact Score (200 points)
+The board measures whether your system actually solves the business problem:
+    ● Opt-out rate reduction: demonstrate through analytics that personalised, well-timed
+         notifications would reduce opt-outs (80 points)
+
+    ● Cost reduction: show routing intelligence that prefers cheaper channels for non-critical
+         events (60 points)
+
+    ● Compliance: zero DND violations in your test suite; audit trail completeness (60 points)
+
+----- Page 31 -----
+
+B3.4 Bonus Challenges (Up to 100 Bonus Points)
+These are optional challenges for interns aiming for A+ scores:
+     ● Implement A/B testing for notification templates with statistical significance calculation
+          (25 bonus points)
+
+     ● Build a notification preview API that lets users see exactly what they will receive before
+          opting in (25 bonus points)
+
+     ● Implement intelligent send-time optimisation using per-user historical engagement data
+          (25 bonus points)
+     ● Build a real-time WebSocket dashboard showing live notification metrics (25 bonus
+          points)
+
+----- Page 32 -----
+
+SECTION B4: SIMULATED DATASET SPECIFICATIONS
+
+B4.1 Datasets You Must Generate
+As part of the simulation, you must generate realistic test datasets that your system processes.
+These datasets will be evaluated for realism and completeness:
+
+Dataset 1: notification_events.csv (Minimum 100,000 rows)
+Fields: event_id, event_type (from 25+ taxonomy), user_id, timestamp, priority, source_system,
+payload (JSON), channel_preference. Distribution: 40% transaction events, 20% risk events,
+15% SIP events, 15% market events, 10% regulatory events. Time distribution: 80% during
+market hours (09:15-15:30 IST), 10% pre-market, 10% post-market.
+
+Dataset 2: user_profiles.csv (Minimum 10,000 rows)
+Fields: user_id, name, phone, email, language (en/hi/mr/ta/te), timezone, dnd_status
+(registered/not_registered),              dnd_categories              (comma-separated),               account_type
+(basic/premium/HNI), risk_profile (conservative/moderate/aggressive), notification_preferences
+(JSON), quiet_hours_start, quiet_hours_end, created_at. Distribution: 30% DND registered, 70%
+not registered. Language: 20% en, 42% hi, 18% mr, 12% ta, 8% te.
+
+Dataset 3: delivery_failures.csv (Minimum 5,000 rows)
+Fields: notification_id, channel, provider, failure_code, failure_reason, retry_count, final_status,
+timestamp. Failure distribution: 35% invalid_recipient, 20% provider_timeout, 15% rate_limited,
+10% network_error, 8% invalid_template, 7% dnd_blocked, 5% expired_token.
+
+Dataset 4: user_complaints.csv (Minimum 2,000 rows)
+Fields: complaint_id, user_id, complaint_type, channel, event_type, description, timestamp,
+resolved. Distribution: 35% too_many_notifications, 25% wrong_time (sent during quiet hours),
+20% irrelevant_content, 12% wrong_channel, 8% missing_critical_notification.
+

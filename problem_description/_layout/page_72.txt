@@ -1,0 +1,62 @@
+        deploy:
+          resources:
+            limits: { cpus: '1.0', memory: 512M }
+
+    volumes:
+      postgres_data:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 72

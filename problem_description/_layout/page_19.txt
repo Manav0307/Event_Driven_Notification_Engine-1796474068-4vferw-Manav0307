@@ -1,0 +1,45 @@
+SECTION A9: RETRY STRATEGY & DEAD LETTER QUEUE
+
+A9.1 Exponential Backoff with Jitter
+Failed  deliveries  must  be  retried with  exponential   backoff   to avoid  overwhelming     providers
+during partial outages:
+    retryDelay = min(baseDelay * 2^attempt + randomJitter(0,
+    1000), maxDelay)
+    // baseDelay: 1000ms, maxDelay: 300000ms (5 minutes)
+    // Attempt 1: ~1-2 seconds
+    // Attempt 2: ~2-3 seconds
+    // Attempt 3: ~4-5 seconds
+    // Attempt 4: ~8-9 seconds
+    // Attempt 5: ~16-17 seconds (then move to DLQ)
+
+Different event priorities have different retry configurations:
+ Priority                  Max Retries                Base Delay                Max Delay
+ CRITICAL (1)              10                         500ms                     60 seconds
+ HIGH (2)                  5                          1 second                  5 minutes
+ MEDIUM (3)                3                          5 seconds                 30 minutes
+ LOW (5)                   2                          30 seconds                2 hours
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Strictly Private and Confidential - Not for Circulation                                                                          Page number: 19
