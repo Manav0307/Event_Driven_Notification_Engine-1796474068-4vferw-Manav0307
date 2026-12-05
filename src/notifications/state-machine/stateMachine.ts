@@ -6,7 +6,7 @@ const LEGAL_TRANSITIONS: Record<NotificationStatus, NotificationStatus[]> = {
   CREATED: ['ENRICHED', 'FAILED'],
   ENRICHED: ['ROUTED', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
   ROUTED: ['QUEUED', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
-  QUEUED: ['SENT', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
+  QUEUED: ['SENT', 'CAPPED', 'QUIET', 'DND', 'FAILED', 'RETRYING', 'DLQ'],
   SENT: ['DELIVERED', 'BOUNCED', 'FAILED', 'RETRYING'],
   DELIVERED: ['READ'],
   READ: [],

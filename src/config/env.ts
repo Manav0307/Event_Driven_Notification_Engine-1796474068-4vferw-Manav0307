@@ -54,6 +54,32 @@ const envSchema = z.object({
   DEFAULT_QUIET_HOURS_START: z.string().default('21:00'),
   DEFAULT_QUIET_HOURS_END: z.string().default('08:00'),
   DEDUP_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+
+  PROVIDER_MODE: z.enum(['mock', 'hybrid', 'sandbox']).default('mock'),
+  ALLOW_MOCK_FALLBACK: z
+    .string()
+    .optional()
+    .transform((v) => v !== 'false'),
+  MSG91_AUTH_KEY: z.string().default(''),
+  MSG91_SENDER_ID: z.string().default('ZTHETA'),
+  MSG91_TEMPLATE_ID: z.string().default(''),
+  MSG91_WEBHOOK_SECRET: z.string().default('dev_msg91_webhook_secret'),
+  TWILIO_ACCOUNT_SID: z.string().default(''),
+  TWILIO_AUTH_TOKEN: z.string().default(''),
+  TWILIO_FROM_NUMBER: z.string().default(''),
+  TWILIO_WEBHOOK_SECRET: z.string().default('dev_twilio_webhook_secret'),
+  SMTP_HOST: z.string().default('smtp.ethereal.email'),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  SMTP_FROM: z.string().default('notifications@zethetawealth.test'),
+  FCM_PROJECT_ID: z.string().default(''),
+  FCM_CLIENT_EMAIL: z.string().default(''),
+  FCM_PRIVATE_KEY: z.string().default(''),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().default(''),
+  WHATSAPP_ACCESS_TOKEN: z.string().default(''),
+  WHATSAPP_WEBHOOK_SECRET: z.string().default('dev_whatsapp_webhook_secret'),
+  ALERT_WEBHOOK_URL: z.string().default(''),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

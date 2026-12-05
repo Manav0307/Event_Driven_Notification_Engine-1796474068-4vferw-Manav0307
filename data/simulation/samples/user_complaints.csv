@@ -1,0 +1,201 @@
+complaint_id,user_id,complaint_type,channel,event_type,description,timestamp,resolved
+CMP-000001,usr_000001,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-19T16:31:52.887Z,true
+CMP-000002,usr_000002,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-07T00:35:24.094Z,false
+CMP-000003,usr_000003,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-12T16:17:32.808Z,false
+CMP-000004,usr_000004,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-22T07:38:14.708Z,true
+CMP-000005,usr_000005,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T01:21:34.407Z,false
+CMP-000006,usr_000006,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-03T16:20:23.132Z,false
+CMP-000007,usr_000007,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-18T15:50:49.278Z,true
+CMP-000008,usr_000008,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-29T18:42:25.345Z,false
+CMP-000009,usr_000009,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-21T23:04:03.443Z,false
+CMP-000010,usr_000010,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T02:03:27.536Z,true
+CMP-000011,usr_000011,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-29T22:48:50.179Z,false
+CMP-000012,usr_000012,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-06T18:03:59.137Z,false
+CMP-000013,usr_000013,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-27T02:03:40.723Z,true
+CMP-000014,usr_000014,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-03T23:55:08.183Z,false
+CMP-000015,usr_000015,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-14T08:10:35.182Z,false
+CMP-000016,usr_000016,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-04T22:39:49.466Z,true
+CMP-000017,usr_000017,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-24T17:49:29.763Z,false
+CMP-000018,usr_000018,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-18T07:16:34.695Z,false
+CMP-000019,usr_000019,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-25T21:15:20.144Z,true
+CMP-000020,usr_000020,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-27T13:14:42.642Z,false
+CMP-000021,usr_000021,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-13T09:29:54.602Z,false
+CMP-000022,usr_000022,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T18:39:45.985Z,true
+CMP-000023,usr_000023,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T20:14:54.220Z,false
+CMP-000024,usr_000024,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-02T21:51:00.319Z,false
+CMP-000025,usr_000025,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-13T17:48:51.287Z,true
+CMP-000026,usr_000026,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-02T01:27:59.555Z,false
+CMP-000027,usr_000027,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-28T16:30:00.719Z,false
+CMP-000028,usr_000028,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-21T01:51:10.671Z,true
+CMP-000029,usr_000029,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-14T00:08:33.105Z,false
+CMP-000030,usr_000030,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-01T10:01:39.543Z,false
+CMP-000031,usr_000031,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-21T02:15:41.714Z,true
+CMP-000032,usr_000032,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-04T03:18:08.312Z,false
+CMP-000033,usr_000033,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-08T14:23:49.567Z,false
+CMP-000034,usr_000034,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-10T06:54:23.519Z,true
+CMP-000035,usr_000035,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-20T07:40:46.403Z,false
+CMP-000036,usr_000036,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-13T12:18:22.967Z,false
+CMP-000037,usr_000037,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-22T19:32:59.147Z,true
+CMP-000038,usr_000038,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-24T04:04:28.033Z,false
+CMP-000039,usr_000039,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-20T20:46:23.216Z,false
+CMP-000040,usr_000040,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-20T01:12:56.898Z,true
+CMP-000041,usr_000041,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-08T16:30:15.761Z,false
+CMP-000042,usr_000042,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-30T20:46:32.912Z,false
+CMP-000043,usr_000043,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-16T20:08:35.679Z,true
+CMP-000044,usr_000044,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-25T04:21:11.070Z,false
+CMP-000045,usr_000045,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-29T17:04:49.006Z,false
+CMP-000046,usr_000046,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-27T14:48:44.305Z,true
+CMP-000047,usr_000047,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-11T22:10:02.016Z,false
+CMP-000048,usr_000048,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-03T22:02:20.079Z,false
+CMP-000049,usr_000049,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-04T12:51:18.139Z,true
+CMP-000050,usr_000050,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-20T03:59:56.482Z,false
+CMP-000051,usr_000051,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-19T08:25:38.516Z,false
+CMP-000052,usr_000052,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-02T23:39:55.818Z,true
+CMP-000053,usr_000053,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-12T07:36:59.817Z,false
+CMP-000054,usr_000054,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-18T06:32:32.380Z,false
+CMP-000055,usr_000055,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-30T19:07:26.637Z,true
+CMP-000056,usr_000056,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-29T20:33:59.904Z,false
+CMP-000057,usr_000057,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-24T21:10:29.579Z,false
+CMP-000058,usr_000058,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-04T17:05:22.899Z,true
+CMP-000059,usr_000059,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-15T14:13:23.867Z,false
+CMP-000060,usr_000060,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-20T23:26:04.845Z,false
+CMP-000061,usr_000061,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-23T08:16:57.078Z,true
+CMP-000062,usr_000062,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-27T07:12:04.951Z,false
+CMP-000063,usr_000063,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-12-04T04:05:18.335Z,false
+CMP-000064,usr_000064,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-19T23:02:03.967Z,true
+CMP-000065,usr_000065,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-09T08:24:55.069Z,false
+CMP-000066,usr_000066,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-15T22:59:38.254Z,false
+CMP-000067,usr_000067,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-12-02T03:20:47.169Z,true
+CMP-000068,usr_000068,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-29T00:57:50.082Z,false
+CMP-000069,usr_000069,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-13T14:09:42.142Z,false
+CMP-000070,usr_000070,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-29T08:42:20.882Z,true
+CMP-000071,usr_000071,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-13T21:44:18.604Z,false
+CMP-000072,usr_000072,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-09T13:12:42.912Z,false
+CMP-000073,usr_000073,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-16T17:58:19.206Z,true
+CMP-000074,usr_000074,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-08T04:56:03.560Z,false
+CMP-000075,usr_000075,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-27T05:42:17.843Z,false
+CMP-000076,usr_000076,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-19T17:15:45.258Z,true
+CMP-000077,usr_000077,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-20T13:00:59.724Z,false
+CMP-000078,usr_000078,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-24T14:17:42.711Z,false
+CMP-000079,usr_000079,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-12T16:27:16.667Z,true
+CMP-000080,usr_000080,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-20T13:29:47.926Z,false
+CMP-000081,usr_000081,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-18T23:54:13.697Z,false
+CMP-000082,usr_000082,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-29T15:15:12.252Z,true
+CMP-000083,usr_000083,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-14T06:16:06.794Z,false
+CMP-000084,usr_000084,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-13T03:38:23.397Z,false
+CMP-000085,usr_000085,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-12-02T15:00:25.398Z,true
+CMP-000086,usr_000086,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-13T16:52:34.145Z,false
+CMP-000087,usr_000087,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-10T06:47:16.987Z,false
+CMP-000088,usr_000088,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-23T01:00:28.247Z,true
+CMP-000089,usr_000089,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-30T16:09:04.857Z,false
+CMP-000090,usr_000090,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-16T11:15:27.688Z,false
+CMP-000091,usr_000091,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-25T19:02:13.914Z,true
+CMP-000092,usr_000092,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-10T03:17:54.321Z,false
+CMP-000093,usr_000093,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-09T01:24:33.096Z,false
+CMP-000094,usr_000094,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-16T04:21:57.565Z,true
+CMP-000095,usr_000095,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-10T10:55:46.758Z,false
+CMP-000096,usr_000096,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-14T18:40:48.655Z,false
+CMP-000097,usr_000097,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-12-04T04:45:21.112Z,true
+CMP-000098,usr_000098,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-20T06:03:40.645Z,false
+CMP-000099,usr_000099,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-08T08:00:35.576Z,false
+CMP-000100,usr_000100,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-12-03T07:55:42.148Z,true
+CMP-000101,usr_000101,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-25T08:20:02.612Z,false
+CMP-000102,usr_000102,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T16:02:11.524Z,false
+CMP-000103,usr_000103,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-28T11:10:43.408Z,true
+CMP-000104,usr_000104,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-09T01:21:26.982Z,false
+CMP-000105,usr_000105,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-30T15:04:40.496Z,false
+CMP-000106,usr_000106,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-28T06:25:46.825Z,true
+CMP-000107,usr_000107,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-07T15:09:12.139Z,false
+CMP-000108,usr_000108,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-16T13:18:02.794Z,false
+CMP-000109,usr_000109,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-04T09:26:47.096Z,true
+CMP-000110,usr_000110,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-14T09:51:28.244Z,false
+CMP-000111,usr_000111,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-09T05:24:42.103Z,false
+CMP-000112,usr_000112,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-20T12:53:11.603Z,true
+CMP-000113,usr_000113,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-06T02:00:58.154Z,false
+CMP-000114,usr_000114,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-07T01:37:24.349Z,false
+CMP-000115,usr_000115,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-14T15:22:15.447Z,true
+CMP-000116,usr_000116,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-22T05:51:41.473Z,false
+CMP-000117,usr_000117,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-23T05:41:00.561Z,false
+CMP-000118,usr_000118,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-10T20:50:31.124Z,true
+CMP-000119,usr_000119,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-06T01:33:03.239Z,false
+CMP-000120,usr_000120,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-19T06:12:38.942Z,false
+CMP-000121,usr_000121,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-23T19:13:33.839Z,true
+CMP-000122,usr_000122,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-19T03:14:31.264Z,false
+CMP-000123,usr_000123,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-12T02:28:16.327Z,false
+CMP-000124,usr_000124,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-07T00:19:30.191Z,true
+CMP-000125,usr_000125,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-25T09:58:25.377Z,false
+CMP-000126,usr_000126,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-30T10:23:12.229Z,false
+CMP-000127,usr_000127,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-20T03:01:59.949Z,true
+CMP-000128,usr_000128,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-12-02T18:27:50.969Z,false
+CMP-000129,usr_000129,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-21T19:20:19.414Z,false
+CMP-000130,usr_000130,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-22T16:04:03.034Z,true
+CMP-000131,usr_000131,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-11T18:08:12.092Z,false
+CMP-000132,usr_000132,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-05T08:16:05.257Z,false
+CMP-000133,usr_000133,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-18T22:57:19.776Z,true
+CMP-000134,usr_000134,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-19T06:37:09.802Z,false
+CMP-000135,usr_000135,too_many_notifications,push,MKTX-001,Received 20+ price alerts in an hour,2026-11-10T09:16:45.602Z,false
+CMP-000136,usr_000136,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-06T09:03:52.703Z,true
+CMP-000137,usr_000137,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-06T05:10:46.353Z,false
+CMP-000138,usr_000138,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-14T11:54:30.051Z,false
+CMP-000139,usr_000139,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-22T03:53:34.039Z,true
+CMP-000140,usr_000140,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-11T09:43:24.775Z,false
+CMP-000141,usr_000141,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-09T23:41:45.343Z,false
+CMP-000142,usr_000142,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-27T07:44:25.751Z,true
+CMP-000143,usr_000143,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-14T07:09:41.294Z,false
+CMP-000144,usr_000144,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-21T12:48:29.704Z,false
+CMP-000145,usr_000145,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-10T03:59:13.233Z,true
+CMP-000146,usr_000146,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-06T02:26:35.119Z,false
+CMP-000147,usr_000147,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-07T04:04:34.945Z,false
+CMP-000148,usr_000148,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-08T23:46:26.141Z,true
+CMP-000149,usr_000149,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-01T23:24:34.530Z,false
+CMP-000150,usr_000150,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-18T08:22:03.161Z,false
+CMP-000151,usr_000151,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-19T01:28:23.364Z,true
+CMP-000152,usr_000152,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-02T07:57:45.585Z,false
+CMP-000153,usr_000153,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-28T08:37:53.248Z,false
+CMP-000154,usr_000154,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-12T19:03:50.974Z,true
+CMP-000155,usr_000155,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-14T23:48:16.578Z,false
+CMP-000156,usr_000156,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-29T14:08:43.553Z,false
+CMP-000157,usr_000157,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-30T14:10:38.143Z,true
+CMP-000158,usr_000158,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-23T04:52:43.788Z,false
+CMP-000159,usr_000159,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-12-03T12:23:50.880Z,false
+CMP-000160,usr_000160,wrong_time,sms,SIPX-004,Promotional SMS received at 23:45 IST,2026-11-20T03:21:39.503Z,true
+CMP-000161,usr_000161,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-17T05:50:01.697Z,false
+CMP-000162,usr_000162,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-25T23:43:17.768Z,false
+CMP-000163,usr_000163,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-27T21:56:37.187Z,true
+CMP-000164,usr_000164,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-28T13:48:05.506Z,false
+CMP-000165,usr_000165,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-24T04:39:52.851Z,false
+CMP-000166,usr_000166,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-06T03:45:25.558Z,true
+CMP-000167,usr_000167,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-30T15:58:33.148Z,false
+CMP-000168,usr_000168,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-26T08:29:43.664Z,false
+CMP-000169,usr_000169,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-20T19:23:03.491Z,true
+CMP-000170,usr_000170,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-28T14:46:00.578Z,false
+CMP-000171,usr_000171,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-12T15:04:39.006Z,false
+CMP-000172,usr_000172,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-29T12:32:12.289Z,true
+CMP-000173,usr_000173,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-29T22:50:28.680Z,false
+CMP-000174,usr_000174,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-14T08:56:00.071Z,false
+CMP-000175,usr_000175,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-30T19:34:37.206Z,true
+CMP-000176,usr_000176,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-12-03T06:36:40.819Z,false
+CMP-000177,usr_000177,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-12-02T00:21:40.647Z,false
+CMP-000178,usr_000178,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-23T15:47:46.901Z,true
+CMP-000179,usr_000179,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-21T04:28:35.754Z,false
+CMP-000180,usr_000180,irrelevant_content,email,MKTX-005,Received English alert instead of Hindi,2026-11-26T15:34:13.491Z,false
+CMP-000181,usr_000181,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-25T13:41:56.517Z,true
+CMP-000182,usr_000182,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-10T12:07:50.098Z,false
+CMP-000183,usr_000183,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-25T08:21:55.326Z,false
+CMP-000184,usr_000184,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-23T02:48:01.766Z,true
+CMP-000185,usr_000185,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-09T20:20:59.796Z,false
+CMP-000186,usr_000186,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-15T19:29:44.157Z,false
+CMP-000187,usr_000187,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-12T14:04:00.132Z,true
+CMP-000188,usr_000188,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-05T09:08:25.496Z,false
+CMP-000189,usr_000189,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-06T15:58:15.608Z,false
+CMP-000190,usr_000190,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-18T10:12:27.082Z,true
+CMP-000191,usr_000191,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-11-11T02:46:12.517Z,false
+CMP-000192,usr_000192,wrong_channel,sms,MKTX-004,Preferred push/in-app instead of SMS,2026-12-05T03:05:42.850Z,false
+CMP-000193,usr_000193,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-21T23:39:39.675Z,true
+CMP-000194,usr_000194,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-06T06:28:57.186Z,false
+CMP-000195,usr_000195,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-24T23:23:51.328Z,false
+CMP-000196,usr_000196,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-21T01:05:48.984Z,true
+CMP-000197,usr_000197,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-19T17:51:01.056Z,false
+CMP-000198,usr_000198,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-12T01:30:08.637Z,false
+CMP-000199,usr_000199,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-15T10:57:14.019Z,true
+CMP-000200,usr_000200,missing_critical_notification,sms,RISK-001,Margin call arrived after deadline,2026-11-10T20:33:43.463Z,false

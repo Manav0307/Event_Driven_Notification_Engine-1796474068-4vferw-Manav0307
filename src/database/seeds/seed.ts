@@ -44,7 +44,7 @@ export async function runSeed(userCount = 1000): Promise<void> {
         const idx = offset + i + 1;
         const userId = uuidv4();
         const phone = `+9198${String(10000000 + idx).padStart(8, '0')}`;
-        const email = `investor${idx}@wealthbridge.test`;
+        const email = `investor${idx}@zethetawealth.test`;
         const phoneHash = hashPiiForLookup(phone);
         const emailHash = hashPiiForLookup(email);
         const locale = pickLocale(idx);
@@ -98,7 +98,7 @@ export async function runSeed(userCount = 1000): Promise<void> {
           event_category: '*',
           consent_type: 'WHATSAPP_OPT_IN',
           granted: idx % 2 === 0,
-          consent_text: 'I opt in to WealthBridge WhatsApp notifications.',
+          consent_text: 'I opt in to Zetheta Wealth WhatsApp notifications.',
           ip_address: '127.0.0.1',
         });
 

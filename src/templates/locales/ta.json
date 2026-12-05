@@ -1,6 +1,6 @@
 {
   "locale": "ta",
-  "app_name": "WealthBridge",
+  "app_name": "Zetheta Wealth",
   "events": {
     "TXNX-001": {
       "sms": "{{stock_name}} வாங்கும் ஆணை முடிந்தது: {{qty}} பங்குகள் @ {{formatCurrency price 'INR'}}. மொத்தம்: {{formatCurrency total 'INR'}}. -{{app_name}}",
@@ -17,6 +17,16 @@
       "sms": "SIP நினைவூட்டல்: {{fund_name}} {{due_date}} அன்று {{formatCurrency amount 'INR'}} செலுத்த வேண்டும். -{{app_name}}",
       "push_title": "SIP நினைவூட்டல்: {{due_date}}",
       "push_body": "{{formatCurrency amount 'INR'}} - {{fund_name}}"
+    },
+    "REGX-005": {
+      "sms": "ஒழுங்குமுறை அறிவிப்பு ({{effective_date}}): {{change_summary}} -{{app_name}}",
+      "email_subject": "அவசர ஒழுங்குமுறை கொள்கை அறிவிப்பு ({{effective_date}})",
+      "email_body": "முக்கிய ஒழுங்குமுறை மாற்றம்: {{change_summary}}. தாக்கம்: {{user_impact}}. நடைமுறை தேதி: {{effective_date}}.",
+      "push_title": "ஒழுங்குமுறை கொள்கை அறிவிப்பு",
+      "push_body": "{{effective_date}} முதல்: {{change_summary}}",
+      "whatsapp_template": "policy_change_ta_v1",
+      "in_app_title": "ஒழுங்குமுறை அறிவிப்பு",
+      "in_app_body": "{{change_summary}} (நடைமுறை: {{effective_date}})"
     }
   }
 }

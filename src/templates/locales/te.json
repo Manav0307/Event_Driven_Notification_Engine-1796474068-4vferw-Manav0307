@@ -1,6 +1,6 @@
 {
   "locale": "te",
-  "app_name": "WealthBridge",
+  "app_name": "Zetheta Wealth",
   "events": {
     "TXNX-001": {
       "sms": "{{stock_name}} కొనుగోలు ఆర్డర్ పూర్తయింది: {{qty}} షేర్లు @ {{formatCurrency price 'INR'}}. మొత్తం: {{formatCurrency total 'INR'}}. -{{app_name}}",
@@ -17,6 +17,16 @@
       "sms": "SIP రిమైండర్: {{fund_name}} కోసం {{due_date}}న {{formatCurrency amount 'INR'}} చెల్లించాలి. -{{app_name}}",
       "push_title": "SIP రిమైండర్: {{due_date}}",
       "push_body": "{{formatCurrency amount 'INR'}} - {{fund_name}}"
+    },
+    "REGX-005": {
+      "sms": "నియంత్రణ ప్రకటన ({{effective_date}}): {{change_summary}} -{{app_name}}",
+      "email_subject": "అత్యవసర నియంత్రణ విధాన ప్రకటన ({{effective_date}})",
+      "email_body": "ముఖ్యమైన నియంత్రణ మార్పు: {{change_summary}}. ప్రభావం: {{user_impact}}. అమలు తేదీ: {{effective_date}}.",
+      "push_title": "నియంత్రణ విధాన ప్రకటన",
+      "push_body": "{{effective_date}} నుండి: {{change_summary}}",
+      "whatsapp_template": "policy_change_te_v1",
+      "in_app_title": "నియంత్రణ ప్రకటన",
+      "in_app_body": "{{change_summary}} (అమలు: {{effective_date}})"
     }
   }
 }

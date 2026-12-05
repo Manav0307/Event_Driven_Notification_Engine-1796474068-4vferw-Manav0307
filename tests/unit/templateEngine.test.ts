@@ -42,7 +42,7 @@ describe('Template Engine, Personalisation & Multi-Language Localisation', () =>
         eventId: 'EVT-1',
       });
       expect(email.subject).toBeTruthy();
-      expect(email.html).toContain('WealthBridge');
+      expect(email.html).toContain('Zetheta Wealth');
 
       const push = engine.renderForChannel({
         eventType: code as EventCode,
@@ -73,14 +73,14 @@ describe('Template Engine, Personalisation & Multi-Language Localisation', () =>
 
   it('falls back to English when a localised event copy is missing', () => {
     const rendered = engine.renderForChannel({
-      eventType: 'REGX-005',
+      eventType: 'REGX-004',
       channel: 'email',
-      payload: buildSamplePayload('REGX-005') as unknown as Record<string, unknown>,
+      payload: buildSamplePayload('REGX-004') as unknown as Record<string, unknown>,
       user: { ...baseUser, preferred_language: 'te' },
       eventId: 'EVT-FALLBACK',
     });
     expect(rendered.locale).toBe('en');
-    expect(rendered.subject).toContain('Regulatory Policy Update');
+    expect(rendered.subject).toContain('Tax Statement Ready');
   });
 
   it('formats Indian Rupee currency with lakh/crore grouping', () => {
@@ -148,7 +148,7 @@ describe('Template Engine, Personalisation & Multi-Language Localisation', () =>
       'RISK-001',
       { current_margin: 375000, required_margin: 500000 },
       baseUser,
-      'WealthBridge',
+      'Zetheta Wealth',
     );
     expect(ctx.margin_coverage_pct).toBe(75);
   });

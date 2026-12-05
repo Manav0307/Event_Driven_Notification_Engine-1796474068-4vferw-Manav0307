@@ -1,6 +1,6 @@
 {
   "locale": "hi",
-  "app_name": "WealthBridge",
+  "app_name": "Zetheta Wealth",
   "events": {
     "TXNX-001": {
       "sms": "{{stock_name}} खरीद आदेश पूरा: {{qty}} शेयर @ {{formatCurrency price 'INR'}}. कुल: {{formatCurrency total 'INR'}}. -{{app_name}}",
@@ -48,6 +48,16 @@
       "sms": "KYC समाप्ति चेतावनी: {{expiry_date}} को समाप्त। अपडेट करें: {{submission_link}} -{{app_name}}",
       "push_title": "KYC नवीनीकरण आवश्यक",
       "push_body": "समाप्ति तिथि: {{expiry_date}}"
+    },
+    "REGX-005": {
+      "sms": "नियामक सूचना ({{effective_date}}): {{change_summary}} -{{app_name}}",
+      "email_subject": "आपातकालीन नियामक नीति सूचना ({{effective_date}})",
+      "email_body": "महत्वपूर्ण नियामक अपडेट: {{change_summary}}। प्रभाव: {{user_impact}}। प्रभावी तिथि: {{effective_date}}।",
+      "push_title": "नियामक नीति सूचना",
+      "push_body": "{{effective_date}} से प्रभावी: {{change_summary}}",
+      "whatsapp_template": "policy_change_hi_v1",
+      "in_app_title": "नियामक सूचना",
+      "in_app_body": "{{change_summary}} (प्रभावी: {{effective_date}})"
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "locale": "en",
-  "app_name": "WealthBridge",
+  "app_name": "Zetheta Wealth",
   "events": {
     "TXNX-001": {
       "sms": "{{stock_name}} BUY executed: {{qty}} shares @ {{formatCurrency price 'INR'}}. Total: {{formatCurrency total 'INR'}}. -{{app_name}}",

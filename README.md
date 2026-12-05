@@ -1,5 +1,6 @@
 # Event-Driven Notification Engine with Multi-Channel Delivery (`BE-6B`)
 
+**Simulation Brand:** Zetheta Wealth  
 **Project ID:** `493556B`  
 **Intern:** Manav Motiramani (`manavmotiramani0713@gmail.com`)  
 **GitHub:** [BE-6B-NotificationEngine-ManavMotiramani](https://github.com/Manav0307/BE-6B-NotificationEngine-ManavMotiramani)
@@ -11,8 +12,33 @@
 Enterprise-scale, event-driven financial notification backend built with **Node.js 20 LTS, TypeScript 5, Fastify, PostgreSQL 15 (partitioned), Redis 7, Apache Kafka (Confluent), RabbitMQ 3.12, Handlebars, and Docker**.
 
 ### Current Implementation Status
-- **Phase 1 (Complete):** Infrastructure & Docker Compose, PostgreSQL 15 partitioned schema & seeds, 25+ financial event taxonomy & strict Zod validation, Kafka ingestion & Redis deduplication, Handlebars personalisation & 5-language localisation (`en`, `hi`, `mr`, `ta`, `te`), 4-layer user preference hierarchy with Redis caching, TRAI DND compliance & consent ledger, Redis Lua atomic frequency capping (with degraded fallback), timezone-aware quiet hours, and core REST APIs (`/api/v1/events`, `/api/v1/users/:userId/preferences`, `/api/v1/notifications/:notificationId`, `/api-docs`).
-- **Phase 2 (Planned in `Part_A_Phase_2.md`):** Multi-channel delivery providers (`DeliveryProvider`), Circuit Breakers & failover, Saga escalation, Exponential Backoff Retry Worker & DLQ APIs, CQRS Analytics pipeline, JWT/RBAC & PII hardening, Prometheus `/metrics` & alerting, k6 load testing.
+- **Part A — Phase 1 & Phase 2 (Complete):** Infrastructure & Docker Compose, PostgreSQL 15 partitioned schema & seeds, 25 financial event types + strict Zod validation, Kafka ingestion & Redis deduplication, 5-locale Handlebars templates (`en`, `hi`, `mr`, `ta`, `te`), 4-layer preferences, TRAI DND & consent ledger, Redis Lua frequency capping, quiet hours, hybrid `DeliveryProvider` adapters (`mock | hybrid | sandbox`), Circuit Breakers & failover, Retry Worker & DLQ APIs, CQRS Analytics, JWT/RBAC, sliding-window rate limits, GDPR erasure, Prometheus `/metrics`, alerting rules, and deep `/health` probes.
+- **Part B — Phase 1 (Complete):** Deterministic simulation dataset generators (`sample` + `full` 100K+ workloads), replay loader, Market Crash isolation drill, Provider Outage `<30s` circuit failover + WhatsApp fallback, 90-day TRAI Compliance Audit API, Notification Storm dedup metrics & incident report, and 5-language `REGX-005` emergency dispatcher.
+
+---
+
+## Simulation Datasets & Testing Workflow
+
+### Sample vs. Full Datasets
+- **Committed Sample Datasets (`data/simulation/samples/`):** Lightweight CSVs (`500` events, `200` users, `200` failures, `200` complaints) tracked in Git for fast automated CI tests.
+- **Full Local Datasets (`data/simulation/full/`, gitignored):** Complete simulation workloads (`100,000+` events, `10,000` users, `5,000` failures, `2,000` complaints, `12,847` legacy DND violations) generated locally for integration, E2E, and load testing.
+
+```bash
+# Generate full local datasets into data/simulation/full/ (gitignored)
+npm run generate:datasets
+
+# Regenerate small sample datasets in data/simulation/samples/ (tracked in git)
+npm run generate:samples
+```
+
+### Mocked vs. Live-Docker Testing
+- **Standalone Mocked Tests (`npm test`):** Runs all unit, integration, and E2E suites without Docker (`tests/live` excluded).
+- **Live Docker Desktop Tests (`npm run test:live`):** Runs real PostgreSQL 15 partition migrations, `EXPLAIN ANALYZE`, and Redis Lua/dedup checks against Docker containers (`LIVE_DOCKER_TESTS=true`).
+
+### Hybrid Delivery Provider Modes (`PROVIDER_MODE`)
+- `mock` (default): All providers run deterministically in local mock mode with zero external credentials.
+- `hybrid`: Each provider checks its own `.env` credentials independently—configured channels send live traffic while unconfigured channels cleanly fall back to mock mode (`ALLOW_MOCK_FALLBACK=true`), or transition to `disabled` in strict production (`NODE_ENV=production` + `ALLOW_MOCK_FALLBACK=false`).
+- `sandbox`: Live sandbox/production endpoints for configured providers.
 
 ---
 

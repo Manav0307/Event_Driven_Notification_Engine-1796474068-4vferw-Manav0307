@@ -1,0 +1,201 @@
+notification_id,channel,provider,failure_code,failure_reason,retry_count,final_status,timestamp
+ntf_fail_000001,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-09T17:53:48.251Z
+ntf_fail_000002,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-23T10:17:21.125Z
+ntf_fail_000003,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-26T02:41:29.696Z
+ntf_fail_000004,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-27T06:20:13.819Z
+ntf_fail_000005,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-12T19:25:14.028Z
+ntf_fail_000006,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-27T07:07:52.278Z
+ntf_fail_000007,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-12-02T13:13:39.458Z
+ntf_fail_000008,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-18T22:15:08.285Z
+ntf_fail_000009,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-18T18:13:13.900Z
+ntf_fail_000010,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-24T03:43:38.286Z
+ntf_fail_000011,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-28T15:53:58.328Z
+ntf_fail_000012,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-12-05T01:28:51.125Z
+ntf_fail_000013,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-15T07:34:13.889Z
+ntf_fail_000014,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-14T02:08:49.528Z
+ntf_fail_000015,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-19T22:29:32.759Z
+ntf_fail_000016,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-08T18:59:25.337Z
+ntf_fail_000017,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-28T11:30:32.753Z
+ntf_fail_000018,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-11T04:41:08.492Z
+ntf_fail_000019,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-18T19:54:55.687Z
+ntf_fail_000020,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-24T10:42:29.773Z
+ntf_fail_000021,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-27T13:18:29.484Z
+ntf_fail_000022,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-11T21:04:57.275Z
+ntf_fail_000023,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-27T14:10:14.034Z
+ntf_fail_000024,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-26T04:14:26.650Z
+ntf_fail_000025,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-30T18:56:30.807Z
+ntf_fail_000026,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-28T18:44:25.084Z
+ntf_fail_000027,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-11T17:19:16.206Z
+ntf_fail_000028,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-12T04:35:29.039Z
+ntf_fail_000029,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-21T15:33:18.682Z
+ntf_fail_000030,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-10T07:56:35.734Z
+ntf_fail_000031,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-14T01:27:39.592Z
+ntf_fail_000032,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-24T14:52:48.376Z
+ntf_fail_000033,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-05T16:55:57.806Z
+ntf_fail_000034,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-05T22:04:35.151Z
+ntf_fail_000035,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-19T11:40:58.068Z
+ntf_fail_000036,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-25T00:03:41.952Z
+ntf_fail_000037,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-28T03:58:03.107Z
+ntf_fail_000038,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-06T16:50:38.869Z
+ntf_fail_000039,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-20T06:02:49.492Z
+ntf_fail_000040,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-15T09:38:40.418Z
+ntf_fail_000041,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-12-02T00:07:47.248Z
+ntf_fail_000042,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-12-02T00:29:19.532Z
+ntf_fail_000043,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-11T22:33:03.208Z
+ntf_fail_000044,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-15T03:24:35.287Z
+ntf_fail_000045,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-11-06T17:56:08.128Z
+ntf_fail_000046,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-11T11:00:34.394Z
+ntf_fail_000047,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-10T01:05:47.543Z
+ntf_fail_000048,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-13T04:07:46.429Z
+ntf_fail_000049,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-07T20:24:56.378Z
+ntf_fail_000050,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-12-02T12:22:52.818Z
+ntf_fail_000051,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-27T04:27:37.309Z
+ntf_fail_000052,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-16T01:17:09.573Z
+ntf_fail_000053,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-16T17:35:02.867Z
+ntf_fail_000054,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-11-23T21:46:23.776Z
+ntf_fail_000055,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-10T22:15:41.302Z
+ntf_fail_000056,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-11-11T13:47:23.810Z
+ntf_fail_000057,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,5,RETRYING,2026-12-01T09:54:26.193Z
+ntf_fail_000058,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-14T11:46:03.349Z
+ntf_fail_000059,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,5,RETRYING,2026-11-12T05:55:49.804Z
+ntf_fail_000060,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-27T23:41:59.088Z
+ntf_fail_000061,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-27T18:46:20.194Z
+ntf_fail_000062,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,5,RETRYING,2026-11-07T19:34:42.228Z
+ntf_fail_000063,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-14T14:40:42.079Z
+ntf_fail_000064,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-18T20:56:23.714Z
+ntf_fail_000065,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-12-01T11:57:21.439Z
+ntf_fail_000066,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-12T07:16:13.214Z
+ntf_fail_000067,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,1,RETRYING,2026-11-23T16:27:53.877Z
+ntf_fail_000068,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-23T15:01:11.857Z
+ntf_fail_000069,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-11-30T12:05:36.731Z
+ntf_fail_000070,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-17T00:58:38.716Z
+ntf_fail_000071,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,3,FAILED,2026-11-27T15:58:04.932Z
+ntf_fail_000072,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-12-03T13:45:11.043Z
+ntf_fail_000073,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,3,FAILED,2026-11-28T04:08:50.611Z
+ntf_fail_000074,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-12-03T05:07:18.253Z
+ntf_fail_000075,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-11-08T05:33:06.462Z
+ntf_fail_000076,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,4,FAILED,2026-11-13T16:58:29.659Z
+ntf_fail_000077,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,3,FAILED,2026-11-27T01:52:32.850Z
+ntf_fail_000078,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-11-21T03:37:55.955Z
+ntf_fail_000079,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,2,FAILED,2026-12-02T03:14:08.670Z
+ntf_fail_000080,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-11-20T01:15:44.450Z
+ntf_fail_000081,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-12-03T09:18:05.956Z
+ntf_fail_000082,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,3,DLQ,2026-12-03T00:09:48.057Z
+ntf_fail_000083,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,5,DLQ,2026-12-03T09:39:48.242Z
+ntf_fail_000084,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-11-22T15:39:08.021Z
+ntf_fail_000085,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,5,DLQ,2026-11-21T21:10:52.670Z
+ntf_fail_000086,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,4,DLQ,2026-12-01T01:18:50.408Z
+ntf_fail_000087,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,1,DLQ,2026-11-06T04:04:15.851Z
+ntf_fail_000088,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-12-04T04:21:36.337Z
+ntf_fail_000089,sms,msg91,dnd_blocked,TRAI DND active,3,DND,2026-11-11T14:28:23.470Z
+ntf_fail_000090,sms,msg91,dnd_blocked,TRAI DND active,3,DND,2026-11-11T14:50:45.964Z
+ntf_fail_000091,sms,msg91,dnd_blocked,TRAI DND active,2,DND,2026-11-08T03:15:23.651Z
+ntf_fail_000092,sms,msg91,dnd_blocked,TRAI DND active,5,DND,2026-12-04T04:29:56.221Z
+ntf_fail_000093,sms,msg91,dnd_blocked,TRAI DND active,3,DND,2026-11-12T02:48:24.064Z
+ntf_fail_000094,sms,msg91,dnd_blocked,TRAI DND active,2,DND,2026-11-14T14:54:12.292Z
+ntf_fail_000095,sms,msg91,dnd_blocked,TRAI DND active,2,DND,2026-12-04T15:32:52.783Z
+ntf_fail_000096,push,fcm,expired_token,Unregistered FCM token,5,DLQ,2026-11-18T22:47:52.856Z
+ntf_fail_000097,push,fcm,expired_token,Unregistered FCM token,3,DLQ,2026-11-20T09:57:02.898Z
+ntf_fail_000098,push,fcm,expired_token,Unregistered FCM token,5,DLQ,2026-11-18T18:13:49.066Z
+ntf_fail_000099,push,fcm,expired_token,Unregistered FCM token,3,DLQ,2026-12-03T09:46:20.872Z
+ntf_fail_000100,push,fcm,expired_token,Unregistered FCM token,1,DLQ,2026-11-26T23:19:17.285Z
+ntf_fail_000101,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-08T10:16:58.652Z
+ntf_fail_000102,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-22T07:23:25.571Z
+ntf_fail_000103,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-29T19:13:29.527Z
+ntf_fail_000104,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-20T02:11:13.909Z
+ntf_fail_000105,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-21T04:15:27.738Z
+ntf_fail_000106,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-09T12:59:08.201Z
+ntf_fail_000107,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-12-02T20:38:11.840Z
+ntf_fail_000108,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-10T05:17:07.991Z
+ntf_fail_000109,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-25T12:52:31.805Z
+ntf_fail_000110,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-12T18:52:27.959Z
+ntf_fail_000111,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-21T20:08:39.889Z
+ntf_fail_000112,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-11T16:59:53.150Z
+ntf_fail_000113,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-19T15:09:05.235Z
+ntf_fail_000114,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-30T02:23:27.959Z
+ntf_fail_000115,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-13T10:15:32.237Z
+ntf_fail_000116,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-29T07:54:58.866Z
+ntf_fail_000117,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-12T20:35:02.645Z
+ntf_fail_000118,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-08T13:33:50.923Z
+ntf_fail_000119,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-29T13:50:01.430Z
+ntf_fail_000120,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-21T21:33:37.981Z
+ntf_fail_000121,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-26T12:37:26.387Z
+ntf_fail_000122,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-13T05:20:06.682Z
+ntf_fail_000123,sms,msg91,invalid_recipient,Invalid phone format,4,DLQ,2026-11-25T23:02:01.498Z
+ntf_fail_000124,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-21T12:05:54.190Z
+ntf_fail_000125,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-25T03:08:34.043Z
+ntf_fail_000126,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-11T14:46:39.676Z
+ntf_fail_000127,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-11-21T01:18:15.457Z
+ntf_fail_000128,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-11-18T09:03:49.552Z
+ntf_fail_000129,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-18T05:54:05.936Z
+ntf_fail_000130,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-23T23:18:56.456Z
+ntf_fail_000131,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-05T20:20:22.805Z
+ntf_fail_000132,sms,msg91,invalid_recipient,Invalid phone format,1,DLQ,2026-12-01T09:04:31.986Z
+ntf_fail_000133,sms,msg91,invalid_recipient,Invalid phone format,3,DLQ,2026-12-03T01:01:12.619Z
+ntf_fail_000134,sms,msg91,invalid_recipient,Invalid phone format,5,DLQ,2026-11-08T23:56:33.183Z
+ntf_fail_000135,sms,msg91,invalid_recipient,Invalid phone format,2,DLQ,2026-11-24T04:03:07.028Z
+ntf_fail_000136,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-12-04T02:33:22.768Z
+ntf_fail_000137,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-11-17T10:26:42.381Z
+ntf_fail_000138,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-25T07:26:23.124Z
+ntf_fail_000139,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-12-03T15:32:23.093Z
+ntf_fail_000140,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-06T15:27:04.034Z
+ntf_fail_000141,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-12-03T20:25:08.745Z
+ntf_fail_000142,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-08T11:35:44.159Z
+ntf_fail_000143,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-11-27T07:03:24.952Z
+ntf_fail_000144,sms,msg91,provider_timeout,Gateway read timeout,5,FAILED,2026-11-22T21:56:46.280Z
+ntf_fail_000145,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-23T14:56:57.968Z
+ntf_fail_000146,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-12-03T17:25:26.275Z
+ntf_fail_000147,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-25T16:58:53.044Z
+ntf_fail_000148,sms,msg91,provider_timeout,Gateway read timeout,3,FAILED,2026-11-13T16:11:15.860Z
+ntf_fail_000149,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-12T00:16:36.542Z
+ntf_fail_000150,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-11-14T04:22:59.069Z
+ntf_fail_000151,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-29T21:47:01.789Z
+ntf_fail_000152,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-11-15T03:00:02.490Z
+ntf_fail_000153,sms,msg91,provider_timeout,Gateway read timeout,2,FAILED,2026-12-03T20:20:38.692Z
+ntf_fail_000154,sms,msg91,provider_timeout,Gateway read timeout,1,FAILED,2026-12-04T20:35:39.248Z
+ntf_fail_000155,sms,msg91,provider_timeout,Gateway read timeout,4,FAILED,2026-11-24T18:59:47.093Z
+ntf_fail_000156,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-12-03T03:36:26.743Z
+ntf_fail_000157,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,4,RETRYING,2026-11-19T19:15:53.880Z
+ntf_fail_000158,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-12-02T04:03:38.128Z
+ntf_fail_000159,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,1,RETRYING,2026-12-03T05:10:53.847Z
+ntf_fail_000160,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-12-03T04:20:47.551Z
+ntf_fail_000161,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,5,RETRYING,2026-12-03T06:47:34.300Z
+ntf_fail_000162,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-19T02:53:09.134Z
+ntf_fail_000163,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,1,RETRYING,2026-11-10T16:54:03.424Z
+ntf_fail_000164,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,5,RETRYING,2026-11-25T16:23:29.709Z
+ntf_fail_000165,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,1,RETRYING,2026-11-17T22:47:22.382Z
+ntf_fail_000166,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-11-16T02:29:35.302Z
+ntf_fail_000167,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-30T18:41:01.184Z
+ntf_fail_000168,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-11-07T06:28:11.367Z
+ntf_fail_000169,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,3,RETRYING,2026-11-15T20:41:38.289Z
+ntf_fail_000170,whatsapp,whatsapp_cloud,rate_limited,HTTP 429 tier cap,2,RETRYING,2026-11-17T07:50:36.774Z
+ntf_fail_000171,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-11-10T21:59:43.970Z
+ntf_fail_000172,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-11-27T10:34:51.536Z
+ntf_fail_000173,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-11-16T05:59:27.418Z
+ntf_fail_000174,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-11-22T20:39:18.303Z
+ntf_fail_000175,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-11-29T03:12:27.609Z
+ntf_fail_000176,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,3,FAILED,2026-11-20T22:42:57.588Z
+ntf_fail_000177,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-12-04T21:40:47.903Z
+ntf_fail_000178,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,4,FAILED,2026-11-16T07:37:16.754Z
+ntf_fail_000179,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,1,FAILED,2026-12-01T04:33:54.413Z
+ntf_fail_000180,email,nodemailer_ethereal,network_error,ECONNRESET SMTP,5,FAILED,2026-11-05T18:34:32.751Z
+ntf_fail_000181,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,5,DLQ,2026-12-04T04:44:38.109Z
+ntf_fail_000182,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,1,DLQ,2026-11-08T03:37:48.598Z
+ntf_fail_000183,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-11-08T10:09:20.679Z
+ntf_fail_000184,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,1,DLQ,2026-11-16T18:17:23.616Z
+ntf_fail_000185,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,5,DLQ,2026-11-13T17:37:04.139Z
+ntf_fail_000186,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-11-24T13:58:57.417Z
+ntf_fail_000187,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,2,DLQ,2026-11-16T04:52:44.188Z
+ntf_fail_000188,whatsapp,whatsapp_cloud,invalid_template,Template unapproved,5,DLQ,2026-11-14T20:08:07.632Z
+ntf_fail_000189,sms,msg91,dnd_blocked,TRAI DND active,4,DND,2026-12-01T14:39:27.326Z
+ntf_fail_000190,sms,msg91,dnd_blocked,TRAI DND active,4,DND,2026-11-12T03:36:41.401Z
+ntf_fail_000191,sms,msg91,dnd_blocked,TRAI DND active,4,DND,2026-12-03T00:24:51.705Z
+ntf_fail_000192,sms,msg91,dnd_blocked,TRAI DND active,3,DND,2026-11-11T21:15:20.605Z
+ntf_fail_000193,sms,msg91,dnd_blocked,TRAI DND active,2,DND,2026-11-06T07:36:31.742Z
+ntf_fail_000194,sms,msg91,dnd_blocked,TRAI DND active,3,DND,2026-11-17T21:18:00.851Z
+ntf_fail_000195,sms,msg91,dnd_blocked,TRAI DND active,2,DND,2026-11-20T04:11:26.479Z
+ntf_fail_000196,push,fcm,expired_token,Unregistered FCM token,3,DLQ,2026-11-21T05:22:44.205Z
+ntf_fail_000197,push,fcm,expired_token,Unregistered FCM token,1,DLQ,2026-11-19T06:04:31.691Z
+ntf_fail_000198,push,fcm,expired_token,Unregistered FCM token,2,DLQ,2026-11-15T02:54:05.677Z
+ntf_fail_000199,push,fcm,expired_token,Unregistered FCM token,3,DLQ,2026-12-02T03:21:15.745Z
+ntf_fail_000200,push,fcm,expired_token,Unregistered FCM token,5,DLQ,2026-11-13T17:32:13.457Z

@@ -1,17 +1,32 @@
+import { Server as SocketIOServer } from 'socket.io';
 import { getEnv } from './config/env';
-import type { NotificationChannel } from './database/models/types';
 import { closeDb, getDb } from './database/client';
 import { closeRedis, getRedis } from './database/redis';
+import type { NotificationChannel, NotificationRecord } from './database/models/types';
 import { EventDeduplicator } from './events/deduplication';
 import { KafkaEventBus, KAFKA_TOPICS, KafkaEventEnvelope } from './events/kafka/kafkaClient';
 import { validateIngestEvent } from './events/validators/event.validator';
 import { TemplateEngine } from './templates/engine/templateEngine';
 import { PreferenceService } from './preferences/preferenceService';
+import { ComplianceAuditService } from './compliance/auditService';
 import { DndComplianceService } from './compliance/dnd/dndService';
 import { FrequencyCapService } from './compliance/frequency-cap/frequencyCapService';
 import { QuietHoursService } from './compliance/quiet-hours/quietHoursService';
+import { PrivacyAndRetentionService } from './compliance/privacyService';
 import { RabbitMqPublisher } from './notifications/routing/rabbitmqPublisher';
 import { NotificationPipelineEngine } from './notifications/engine/enrichmentPipeline';
+import { ProviderRegistry } from './delivery/providers/providerRegistry';
+import {
+  CircuitBreakerManager,
+  circuitStateToNumeric,
+} from './delivery/circuit-breaker/circuitBreaker';
+import { RetryAndDlqService } from './delivery/retry/retryService';
+import { DeliveryOrchestrator } from './delivery/deliveryOrchestrator';
+import { AnalyticsService } from './analytics/analyticsService';
+import { AlertingService } from './observability/alerting';
+import { metricsService } from './observability/metrics';
+import { AuthService } from './api/middleware/authMiddleware';
+import { SlidingWindowRateLimiter } from './api/middleware/rateLimiter';
 import { buildApp } from './api/app';
 import { logger } from './utils/logger';
 
@@ -26,8 +41,45 @@ async function bootstrap(): Promise<void> {
   const dndService = new DndComplianceService(db, redis);
   const frequencyCapService = new FrequencyCapService(redis);
   const quietHoursService = new QuietHoursService(redis);
+  const privacyService = new PrivacyAndRetentionService(db, redis);
+  const complianceAuditService = new ComplianceAuditService(db);
   const rabbitPublisher = new RabbitMqPublisher();
   const kafkaBus = new KafkaEventBus();
+
+  const alerting = new AlertingService();
+  const providerRegistry = new ProviderRegistry();
+  const circuitBreakers = new CircuitBreakerManager({}, (event) => {
+    metricsService.providerCircuitState.set(
+      { provider: event.provider },
+      circuitStateToNumeric(event.to),
+    );
+    if (event.to === 'OPEN') {
+      void alerting.triggerAlert('ProviderCircuitOpen', 'HIGH', 'Circuit breaker opened', {
+        provider: event.provider,
+        reason: event.reason,
+      });
+    }
+  });
+  const retryAndDlq = new RetryAndDlqService(db, redis);
+  const orchestrator = new DeliveryOrchestrator(
+    db,
+    redis,
+    providerRegistry,
+    circuitBreakers,
+    dndService,
+    retryAndDlq,
+    (alertName, payload) => {
+      void alerting.triggerAlert(
+        alertName,
+        alertName === 'DNDViolationDetected' ? 'CRITICAL' : 'HIGH',
+        alertName,
+        payload,
+      );
+    },
+  );
+  const analyticsService = new AnalyticsService(db, redis);
+  const authService = new AuthService(redis);
+  const rateLimiter = new SlidingWindowRateLimiter(redis);
 
   const pipeline = new NotificationPipelineEngine(
     db,
@@ -74,12 +126,77 @@ async function bootstrap(): Promise<void> {
     onMessage: async ({ message }) => handleKafkaMessage(message.value),
   });
 
-  const app = await buildApp({ db, pipeline, preferenceService });
+  // Poll Redis retry schedule every 2 seconds for due retries
+  const retryInterval = setInterval(() => {
+    void (async () => {
+      const due = await retryAndDlq.popDueRetries(25);
+      for (const item of due) {
+        const record = await db<NotificationRecord>('notifications')
+          .where({ id: item.notification_id, created_at: new Date(item.created_at) })
+          .first();
+        if (record && record.status === 'RETRYING') {
+          const user = await pipeline.resolveUserContext(record.user_id);
+          await orchestrator.deliverNotification(record, user);
+        }
+      }
+    })().catch((err) => logger.warn({ err }, 'Retry scheduler tick failed'));
+  }, 2000);
+
+  const app = await buildApp({
+    db,
+    redis,
+    pipeline,
+    preferenceService,
+    analyticsService,
+    complianceAuditService,
+    deduplicator,
+    retryAndDlq,
+    orchestrator,
+    privacyService,
+    providerRegistry,
+    circuitBreakers,
+    authService,
+    rateLimiter,
+    healthProbes: {
+      checkDatabase: async () => {
+        try {
+          await db.raw('SELECT 1');
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      checkRedis: async () => {
+        try {
+          return (await redis.ping()) === 'PONG';
+        } catch {
+          return false;
+        }
+      },
+    },
+  });
+
+  const io = new SocketIOServer(app.server, {
+    cors: { origin: '*' },
+  });
+  io.on('connection', (socket) => {
+    const userId = socket.handshake.auth?.userId as string | undefined;
+    if (userId) {
+      void socket.join(`user:${userId}`);
+    }
+  });
+  providerRegistry.inAppProvider.attachSocketServer(io);
+
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
-  logger.info({ port: env.PORT }, 'Notification Engine Phase 1 started');
+  logger.info(
+    { port: env.PORT, providers: providerRegistry.getStatusSummary() },
+    'Notification Engine (Phase 1 + Phase 2) started',
+  );
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'Graceful shutdown initiated');
+    clearInterval(retryInterval);
+    io.close();
     await app.close();
     await kafkaBus.disconnect();
     await rabbitPublisher.close();

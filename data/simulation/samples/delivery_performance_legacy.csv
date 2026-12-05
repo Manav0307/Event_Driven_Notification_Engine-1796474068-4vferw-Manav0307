@@ -1,0 +1,4 @@
+provider,channel,p50_ms,p95_ms,p99_ms,failure_rate,monthly_cost_inr
+msg91_legacy,sms,4500,22000,47000,0.187,1830000
+smtp_legacy,email,8000,35000,62000,0.11,140000
+fcm_legacy,push,2200,14000,29000,0.24,0

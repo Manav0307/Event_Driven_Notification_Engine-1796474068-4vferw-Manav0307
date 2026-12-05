@@ -19,3 +19,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Full generated simulation datasets (100K+ rows; kept local via npm run generate:datasets)
+data/simulation/full/
+

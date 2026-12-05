@@ -136,7 +136,7 @@ export class NotificationPipelineEngine {
       timestampIso: event.timestamp,
     });
 
-    const dedup = await this.deduplicator.checkAndMark(dedupKey);
+    const dedup = await this.deduplicator.checkAndMark(dedupKey, event.event_type);
     if (dedup.isDuplicate) {
       log.info({ event_id: event.event_id, dedupKey }, 'Duplicate event dropped at ingestion');
       throw new ConflictError(`Duplicate event detected for key ${dedupKey}`);

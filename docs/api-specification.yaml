@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: WealthBridge Event-Driven Notification Engine API
+  version: 2.0.0
+  description: Multi-channel financial notification engine (BE-6B)
+servers:
+  - url: http://localhost:3000
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /health:
+    get:
+      summary: Deep dependency & provider health check
+      responses:
+        "200":
+          description: Healthy
+        "503":
+          description: Degraded
+  /health/live:
+    get:
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Alive
+  /health/ready:
+    get:
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Ready
+        "503":
+          description: Not ready
+  /metrics:
+    get:
+      summary: Prometheus metrics endpoint
+      responses:
+        "200":
+          description: Prometheus text metrics
+  /api/v1/auth/token:
+    post:
+      summary: Issue JWT access (1h TTL) and refresh token pair
+      responses:
+        "200":
+          description: Token pair issued
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate single-use refresh token
+      responses:
+        "200":
+          description: Rotated token pair
+        "401":
+          description: Invalid or reused refresh token
+  /api/v1/events:
+    post:
+      summary: Ingest a financial notification event
+      security:
+        - bearerAuth: []
+      responses:
+        "202":
+          description: Event accepted for notification processing
+        "409":
+          description: Duplicate event blocked by idempotency key
+        "422":
+          description: Validation failed
+  /api/v1/users/{userId}/preferences:
+    get:
+      summary: Get user notification preferences with regulatory overrides
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User preferences
+    put:
+      summary: Update category notification preferences
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Preferences updated and Redis cache invalidated
+  /api/v1/notifications/{notificationId}:
+    get:
+      summary: Get notification lifecycle status, state history, and compliance snapshot
+      parameters:
+        - in: path
+          name: notificationId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Notification details
+  /api/v1/analytics/delivery-rates:
+    get:
+      summary: Get real-time and historical delivery rates, latency percentiles, and costs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Delivery rates report
+  /api/v1/analytics/channel-performance:
+    get:
+      summary: Get per-channel P50/P95/P99 latency and failure rates
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Channel performance metrics
+  /api/v1/analytics/opt-out-trends:
+    get:
+      summary: Get rolling 30-day opt-out trends
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Opt-out trends
+  /api/v1/analytics/costs:
+    get:
+      summary: Get per-channel and per-event-type cost breakdown
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Cost breakdown
+  /api/v1/analytics/languages:
+    get:
+      summary: Get per-language delivery breakdown (en, hi, mr, ta, te)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Per-language breakdown
+  /api/v1/analytics/dedup-incidents:
+    get:
+      summary: Get notification storm deduplication metrics and incident report
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Deduplication incident report
+  /api/v1/compliance/audit-report:
+    get:
+      summary: Generate 90-day TRAI DND & SEBI SLA compliance audit report (JSON or CSV)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Audit report generated
+  /api/v1/dlq:
+    get:
+      summary: List Dead Letter Queue entries
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: DLQ entries
+  /api/v1/dlq/{id}/retry:
+    post:
+      summary: Manually retry a DLQ entry (ADMIN only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Requeued
+  /api/v1/dlq/{id}/discard:
+    post:
+      summary: Discard a DLQ entry (ADMIN only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Discarded
+  /api/v1/webhooks/dlr/{provider}:
+    post:
+      summary: Signed provider delivery receipt callback
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Receipt processed
+        "401":
+          description: Invalid webhook signature
+  /api/v1/users/{userId}/data:
+    delete:
+      summary: GDPR right-to-erasure anonymisation (ADMIN only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User PII and payloads anonymised

@@ -2,17 +2,49 @@ import Fastify, { FastifyInstance } from 'fastify';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { Knex } from 'knex';
-import { globalErrorHandler } from './middleware/errorHandler';
-import { registerEventsRoutes } from './routes/eventsRoutes';
-import { registerPreferencesRoutes } from './routes/preferencesRoutes';
-import { registerNotificationsRoutes } from './routes/notificationsRoutes';
+import type Redis from 'ioredis';
+import type { AnalyticsService } from '../analytics/analyticsService';
+import type { ComplianceAuditService } from '../compliance/auditService';
+import type { PrivacyAndRetentionService } from '../compliance/privacyService';
+import type { CircuitBreakerManager } from '../delivery/circuit-breaker/circuitBreaker';
+import type { DeliveryOrchestrator } from '../delivery/deliveryOrchestrator';
+import type { ProviderRegistry } from '../delivery/providers/providerRegistry';
+import type { RetryAndDlqService } from '../delivery/retry/retryService';
+import type { EventDeduplicator } from '../events/deduplication';
 import type { NotificationPipelineEngine } from '../notifications/engine/enrichmentPipeline';
+import { metricsService } from '../observability/metrics';
 import type { PreferenceService } from '../preferences/preferenceService';
+import { AuthService } from './middleware/authMiddleware';
+import { globalErrorHandler } from './middleware/errorHandler';
+import { SlidingWindowRateLimiter } from './middleware/rateLimiter';
+import { registerAnalyticsRoutes } from './routes/analyticsRoutes';
+import { registerComplianceRoutes } from './routes/complianceRoutes';
+import { registerDlqRoutes } from './routes/dlqRoutes';
+import { registerEventsRoutes } from './routes/eventsRoutes';
+import { registerNotificationsRoutes } from './routes/notificationsRoutes';
+import { registerPreferencesRoutes } from './routes/preferencesRoutes';
+import { registerWebhooksAndPrivacyRoutes } from './routes/webhooksAndPrivacyRoutes';
 
 export interface AppDependencies {
   db: Knex;
+  redis?: Redis | null;
   pipeline: NotificationPipelineEngine;
   preferenceService: PreferenceService;
+  analyticsService?: AnalyticsService;
+  complianceAuditService?: ComplianceAuditService;
+  deduplicator?: EventDeduplicator;
+  retryAndDlq?: RetryAndDlqService;
+  orchestrator?: DeliveryOrchestrator;
+  privacyService?: PrivacyAndRetentionService;
+  providerRegistry?: ProviderRegistry;
+  circuitBreakers?: CircuitBreakerManager;
+  authService?: AuthService;
+  rateLimiter?: SlidingWindowRateLimiter;
+  healthProbes?: {
+    checkDatabase?: () => Promise<boolean>;
+    checkRedis?: () => Promise<boolean>;
+    checkBrokers?: () => Promise<{ kafka: boolean; rabbitmq: boolean }>;
+  };
 }
 
 export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> {
@@ -26,9 +58,10 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   await app.register(swagger, {
     openapi: {
       info: {
-        title: 'WealthBridge Event-Driven Notification Engine API',
-        version: '1.0.0',
-        description: 'Multi-channel financial notification engine (Part A Phase 1)',
+        title: 'Zetheta Wealth Event-Driven Notification Engine API',
+        version: '2.0.0',
+        description:
+          'Production-grade multi-channel financial notification engine (Phase 1 & Phase 2)',
       },
     },
   });
@@ -37,13 +70,87 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     routePrefix: '/api-docs',
   });
 
-  app.get('/health', async () => {
-    return { status: 'ok', service: 'notification-engine', timestamp: new Date().toISOString() };
+  app.get('/health/live', async () => {
+    return { status: 'alive', service: 'notification-engine', timestamp: new Date().toISOString() };
   });
 
-  registerEventsRoutes(app, deps.pipeline);
-  registerPreferencesRoutes(app, deps.preferenceService);
+  app.get('/health/ready', async (_request, reply) => {
+    const dbOk = deps.healthProbes?.checkDatabase
+      ? await deps.healthProbes.checkDatabase()
+      : true;
+    const redisOk = deps.healthProbes?.checkRedis ? await deps.healthProbes.checkRedis() : true;
+    const ready = dbOk && redisOk;
+    return reply.status(ready ? 200 : 503).send({
+      status: ready ? 'ready' : 'degraded',
+      dependencies: { postgres: dbOk, redis: redisOk },
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get('/health', async (_request, reply) => {
+    const dbOk = deps.healthProbes?.checkDatabase
+      ? await deps.healthProbes.checkDatabase()
+      : true;
+    const redisOk = deps.healthProbes?.checkRedis ? await deps.healthProbes.checkRedis() : true;
+    const brokers = deps.healthProbes?.checkBrokers
+      ? await deps.healthProbes.checkBrokers()
+      : { kafka: true, rabbitmq: true };
+
+    const providers = deps.providerRegistry?.getStatusSummary() ?? [];
+    const circuits = deps.circuitBreakers?.getAllStates() ?? {};
+    const healthy = dbOk && redisOk && brokers.kafka && brokers.rabbitmq;
+
+    return reply.status(healthy ? 200 : 503).send({
+      status: healthy ? 'ok' : 'degraded',
+      service: 'notification-engine',
+      dependencies: {
+        postgres: dbOk ? 'up' : 'down',
+        redis: redisOk ? 'up' : 'down',
+        kafka: brokers.kafka ? 'up' : 'down',
+        rabbitmq: brokers.rabbitmq ? 'up' : 'down',
+      },
+      providers,
+      circuit_breakers: circuits,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get('/metrics', async (_request, reply) => {
+    const text = await metricsService.getMetricsText();
+    return reply.header('Content-Type', metricsService.registry.contentType).send(text);
+  });
+
+  registerEventsRoutes(app, deps.pipeline, deps.authService, deps.rateLimiter);
+  registerPreferencesRoutes(app, deps.preferenceService, deps.rateLimiter);
   registerNotificationsRoutes(app, deps.db);
+
+  if (deps.analyticsService) {
+    registerAnalyticsRoutes(
+      app,
+      deps.analyticsService,
+      deps.authService,
+      deps.rateLimiter,
+      deps.deduplicator,
+    );
+  }
+  if (deps.complianceAuditService) {
+    registerComplianceRoutes(
+      app,
+      deps.complianceAuditService,
+      deps.authService,
+      deps.rateLimiter,
+    );
+  }
+  if (deps.retryAndDlq) {
+    registerDlqRoutes(app, deps.retryAndDlq, deps.authService, deps.rateLimiter);
+  }
+  registerWebhooksAndPrivacyRoutes(app, {
+    orchestrator: deps.orchestrator,
+    privacyService: deps.privacyService,
+    analyticsService: deps.analyticsService,
+    authService: deps.authService,
+    rateLimiter: deps.rateLimiter,
+  });
 
   return app;
 }
