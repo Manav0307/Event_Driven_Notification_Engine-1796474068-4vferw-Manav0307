@@ -95,7 +95,10 @@ export class KafkaEventBus implements EventBusPublisher {
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      logger.error({ err: msg, topic: params.topic }, 'Kafka publish failed; wrapping as TransientError');
+      logger.error(
+        { err: msg, topic: params.topic },
+        'Kafka publish failed; wrapping as TransientError',
+      );
       throw new TransientError(`Kafka broker publish failed: ${msg}`, 'KAFKA_UNAVAILABLE');
     }
   }

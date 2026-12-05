@@ -291,12 +291,19 @@ export class DeliveryOrchestrator {
         if (numericState === 2) {
           this.onAlert?.('ProviderCircuitOpen', { provider: provider.name, reason: lastError });
         }
-        log.warn({ provider: provider.name, err: lastError }, 'Provider send threw transient error; attempting failover');
+        log.warn(
+          { provider: provider.name, err: lastError },
+          'Provider send threw transient error; attempting failover',
+        );
       }
     }
 
     // Non-critical SMS outage fallback -> reroute to WhatsApp if all SMS providers failed/OPEN (Section B2.2)
-    if (notification.channel === 'sms' && notification.priority > 1 && lastFailureType === 'TRANSIENT') {
+    if (
+      notification.channel === 'sms' &&
+      notification.priority > 1 &&
+      lastFailureType === 'TRANSIENT'
+    ) {
       const whatsappProviders = this.providerRegistry.getProvidersForChannel('whatsapp');
       for (const waProvider of whatsappProviders) {
         const waBreaker = this.circuitBreakers.getBreaker(waProvider.name);

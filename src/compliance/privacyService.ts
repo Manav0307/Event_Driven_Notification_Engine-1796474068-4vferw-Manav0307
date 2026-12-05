@@ -41,14 +41,20 @@ export class PrivacyAndRetentionService {
     );
     const userQuery = this.db('users');
     const user = isUuid
-      ? await userQuery.where({ id: userIdParam }).orWhere({ external_user_id: userIdParam }).first<{
-          id: string;
-          external_user_id: string;
-        } | undefined>()
-      : await userQuery.where({ external_user_id: userIdParam }).first<{
-          id: string;
-          external_user_id: string;
-        } | undefined>();
+      ? await userQuery.where({ id: userIdParam }).orWhere({ external_user_id: userIdParam }).first<
+          | {
+              id: string;
+              external_user_id: string;
+            }
+          | undefined
+        >()
+      : await userQuery.where({ external_user_id: userIdParam }).first<
+          | {
+              id: string;
+              external_user_id: string;
+            }
+          | undefined
+        >();
 
     if (!user) {
       throw new NotFoundError(`User not found: ${userIdParam}`);
@@ -83,7 +89,11 @@ export class PrivacyAndRetentionService {
 
     if (this.redis) {
       await this.redis
-        .del(`pref:user:${user.external_user_id}`, `pref:user:${user.id}`, `ctx:user:${user.external_user_id}`)
+        .del(
+          `pref:user:${user.external_user_id}`,
+          `pref:user:${user.id}`,
+          `ctx:user:${user.external_user_id}`,
+        )
         .catch(() => undefined);
     }
 

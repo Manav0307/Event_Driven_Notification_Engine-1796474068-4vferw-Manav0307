@@ -5,10 +5,9 @@ import { ValidationError, ValidationFieldError } from '../../utils/errors';
 const positiveNum = z.number().finite().positive('must be a positive number');
 const nonNegativeNum = z.number().finite().min(0);
 const isoDateTime = z.string().datetime({ message: 'must be a valid ISO 8601 timestamp' });
-const futureIsoDateTime = isoDateTime.refine(
-  (val) => new Date(val).getTime() > Date.now(),
-  { message: 'must be a future timestamp' },
-);
+const futureIsoDateTime = isoDateTime.refine((val) => new Date(val).getTime() > Date.now(), {
+  message: 'must be a future timestamp',
+});
 
 export const payloadSchemas: Record<EventCode, z.ZodTypeAny> = {
   'TXNX-001': z

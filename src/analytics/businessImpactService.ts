@@ -44,10 +44,12 @@ export class BusinessImpactService {
     private readonly dndService: DndComplianceService,
   ) {}
 
-  public async generateReport(options: {
-    complaintsCsvPath?: string;
-    legacyDndCsvPath?: string;
-  } = {}): Promise<BusinessImpactReport> {
+  public async generateReport(
+    options: {
+      complaintsCsvPath?: string;
+      legacyDndCsvPath?: string;
+    } = {},
+  ): Promise<BusinessImpactReport> {
     // 1. Replay legacy DND violations through DndComplianceService
     let replayed = 0;
     let prevented = 0;

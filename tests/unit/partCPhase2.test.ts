@@ -14,7 +14,10 @@ import { TemplateEngine } from '../../src/templates/engine/templateEngine';
 import { hashPiiForLookup } from '../../src/utils/crypto';
 import { ValidationError } from '../../src/utils/errors';
 
-function createMockDb(options?: { dndBlocked?: boolean; smsRecords?: Array<Record<string, unknown>> }) {
+function createMockDb(options?: {
+  dndBlocked?: boolean;
+  smsRecords?: Array<Record<string, unknown>>;
+}) {
   const phoneHash = hashPiiForLookup('+919876543210');
   return ((table: string) => {
     if (table === 'dnd_registry') {
@@ -271,9 +274,9 @@ describe('Part C Phase 2: Budget, Two-Phase Qualification, Governance & DND Self
       expect(result.self_reported).toBe(true);
       expect(result.alert_triggered).toBe(true);
       const alerts = alerting.getRecentAlerts();
-      expect(alerts.some((a) => a.name === 'DNDViolationDetected' && a.severity === 'CRITICAL')).toBe(
-        true,
-      );
+      expect(
+        alerts.some((a) => a.name === 'DNDViolationDetected' && a.severity === 'CRITICAL'),
+      ).toBe(true);
     });
 
     it('handles Redis fallback transparently when NotificationBudgetService encounters null Redis', async () => {

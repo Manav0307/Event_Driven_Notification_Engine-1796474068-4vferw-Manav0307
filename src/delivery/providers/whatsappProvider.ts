@@ -114,10 +114,12 @@ export class WhatsAppCloudProvider implements DeliveryProvider {
             components: [
               {
                 type: 'body',
-                parameters: (notification.whatsappParameters ?? [notification.body]).map((text) => ({
-                  type: 'text',
-                  text,
-                })),
+                parameters: (notification.whatsappParameters ?? [notification.body]).map(
+                  (text) => ({
+                    type: 'text',
+                    text,
+                  }),
+                ),
               },
             ],
           },

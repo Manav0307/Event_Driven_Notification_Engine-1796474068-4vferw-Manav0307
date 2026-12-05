@@ -1,4 +1,8 @@
-import type { DecryptedUserContext, NotificationChannel, SupportedLocale } from '../../database/models/types';
+import type {
+  DecryptedUserContext,
+  NotificationChannel,
+  SupportedLocale,
+} from '../../database/models/types';
 import { buildSamplePayload } from '../../events/factory';
 import type { ValidatedEventEnvelope } from '../../events/validators/event.validator';
 import { NotificationPipelineEngine } from './enrichmentPipeline';

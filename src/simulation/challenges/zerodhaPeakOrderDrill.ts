@@ -26,12 +26,14 @@ function percentile(sorted: number[], p: number): number {
  * + 20x Robinhood Spike Guard (Section C4.3).
  * Tracks throughput, P95/P99 latency, queue depth, consumer lag, retry rate, and DLQ count.
  */
-export function runZerodhaPeakOrderSimulation(options: {
-  targetOrders?: number;
-  scaleFactor?: number;
-  partitions?: number;
-  duplicateRate?: number;
-} = {}): ZerodhaPeakTelemetry {
+export function runZerodhaPeakOrderSimulation(
+  options: {
+    targetOrders?: number;
+    scaleFactor?: number;
+    partitions?: number;
+    duplicateRate?: number;
+  } = {},
+): ZerodhaPeakTelemetry {
   const targetOrders = options.targetOrders ?? 150_000;
   const scaleFactor = options.scaleFactor ?? 0.02; // 3,000 deterministic burst in unit tests
   const partitions = options.partitions ?? 12;

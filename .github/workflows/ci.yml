@@ -7,7 +7,7 @@ on:
     branches: [main, develop]
 
 jobs:
-  lint-typecheck-test:
+  lint-typecheck-test-security:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,14 +23,31 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
         run: npm run lint
 
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run tests with coverage
+      - name: Run tests & enforce >= 80% coverage gate
         run: npm run test:coverage
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Security dependency audit (critical)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Scan repository for accidental secrets or unignored .env
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "ERROR: .env must never be committed!"
+            exit 1
+          fi
+          if git grep -nE "BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|xoxb-[0-9]{10,}|AKIA[0-9A-Z]{16}" -- src docs; then
+            echo "ERROR: Potential secret detected in tracked files!"
+            exit 1
+          fi

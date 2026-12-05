@@ -40,7 +40,11 @@ export class SlidingWindowRateLimiter {
 
   constructor(private readonly redis: Redis | null) {}
 
-  public async consume(key: string, policy: RateLimitPolicy, nowMs = Date.now()): Promise<{
+  public async consume(
+    key: string,
+    policy: RateLimitPolicy,
+    nowMs = Date.now(),
+  ): Promise<{
     allowed: boolean;
     remaining: number;
   }> {

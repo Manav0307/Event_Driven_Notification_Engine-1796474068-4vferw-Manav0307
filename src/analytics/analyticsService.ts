@@ -125,7 +125,15 @@ export class AnalyticsService {
         ? rows.filter((r) => r.channel === params.channel)
         : rows;
 
-    const sentStates = new Set(['SENT', 'DELIVERED', 'READ', 'BOUNCED', 'FAILED', 'RETRYING', 'DLQ']);
+    const sentStates = new Set([
+      'SENT',
+      'DELIVERED',
+      'READ',
+      'BOUNCED',
+      'FAILED',
+      'RETRYING',
+      'DLQ',
+    ]);
     const deliveredStates = new Set(['DELIVERED', 'READ']);
 
     let totalSent = 0;
@@ -215,19 +223,15 @@ export class AnalyticsService {
         total_sent: totalSent,
         total_delivered: totalDelivered,
         total_read: totalRead,
-        overall_delivery_rate:
-          totalSent > 0 ? Number((totalDelivered / totalSent).toFixed(4)) : 0,
-        overall_read_rate:
-          totalDelivered > 0 ? Number((totalRead / totalDelivered).toFixed(4)) : 0,
+        overall_delivery_rate: totalSent > 0 ? Number((totalDelivered / totalSent).toFixed(4)) : 0,
+        overall_read_rate: totalDelivered > 0 ? Number((totalRead / totalDelivered).toFixed(4)) : 0,
       },
       by_channel: byChannel,
       by_priority: byPriority,
       frequency_cap_hits: {
         total: capHits,
         percentage_of_users_hitting_cap:
-          activeUsers.size > 0
-            ? Number((cappedUsers.size / activeUsers.size).toFixed(4))
-            : 0,
+          activeUsers.size > 0 ? Number((cappedUsers.size / activeUsers.size).toFixed(4)) : 0,
       },
       dnd_blocks: {
         total: dndBlocks,
@@ -355,7 +359,10 @@ export class AnalyticsService {
       query = query.where({ event_type: eventType });
     }
     const rows = await query;
-    const byLang: Record<string, { total: number; queued_or_delivered: number; capped_or_quiet: number }> = {};
+    const byLang: Record<
+      string,
+      { total: number; queued_or_delivered: number; capped_or_quiet: number }
+    > = {};
 
     for (const r of rows) {
       const rendered = (r.rendered_content ?? {}) as Record<string, unknown>;
@@ -486,6 +493,47 @@ export class AnalyticsService {
       by_event_type: byEventType,
       by_channel: byChannel,
       hotspots,
+    };
+  }
+
+  /**
+   * Event-Sourced Analytics (Day 10):
+   * Derives lifecycle transition counts and unique notification funnel directly from notification_state_log.
+   */
+  public async getEventSourcedStateMetrics(period = '7d'): Promise<{
+    period: { start: string; end: string };
+    total_transitions: number;
+    unique_notifications: number;
+    transitions_by_status: Record<string, number>;
+    transitions_by_pair: Record<string, number>;
+  }> {
+    const { start, end } = parsePeriodStart(period);
+    const logs = await this.db<{
+      notification_id: string;
+      from_status: string | null;
+      to_status: string;
+      created_at: Date | string;
+    }>('notification_state_log')
+      .where('created_at', '>=', start)
+      .where('created_at', '<=', end);
+
+    const uniqueIds = new Set<string>();
+    const byStatus: Record<string, number> = {};
+    const byPair: Record<string, number> = {};
+
+    for (const row of logs) {
+      uniqueIds.add(row.notification_id);
+      byStatus[row.to_status] = (byStatus[row.to_status] ?? 0) + 1;
+      const pair = `${row.from_status ?? 'NONE'}->${row.to_status}`;
+      byPair[pair] = (byPair[pair] ?? 0) + 1;
+    }
+
+    return {
+      period: { start: start.toISOString(), end: end.toISOString() },
+      total_transitions: logs.length,
+      unique_notifications: uniqueIds.size,
+      transitions_by_status: byStatus,
+      transitions_by_pair: byPair,
     };
   }
 }

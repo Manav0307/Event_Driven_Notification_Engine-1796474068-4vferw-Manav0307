@@ -8,7 +8,9 @@ describe('OWASP Top 10 & API Security Verification', () => {
     const auth = new AuthService(null);
     const { access_token } = auth.issueTokenPair('admin_1', 'ADMIN');
     const parts = access_token.split('.');
-    const forgedHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const forgedHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString(
+      'base64url',
+    );
     const forged = `${forgedHeader}.${parts[1]}.`;
 
     expect(() => auth.verifyAccessToken(forged)).toThrow('Invalid or expired access token');

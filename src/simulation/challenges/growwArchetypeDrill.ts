@@ -1,4 +1,7 @@
-import { ChannelRoutingDecision, ChannelRoutingEngine } from '../../notifications/routing/channelScoringEngine';
+import {
+  ChannelRoutingDecision,
+  ChannelRoutingEngine,
+} from '../../notifications/routing/channelScoringEngine';
 import { UserFeatureStore, UserFeatureVector } from '../../preferences/featureStore';
 
 export interface ArchetypeRoutingOutput {

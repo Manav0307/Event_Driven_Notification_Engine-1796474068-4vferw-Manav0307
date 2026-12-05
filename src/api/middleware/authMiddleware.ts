@@ -23,7 +23,10 @@ declare module 'fastify' {
 export class AuthService {
   constructor(private readonly redis: Redis | null) {}
 
-  public issueTokenPair(subject: string, role: UserRole): {
+  public issueTokenPair(
+    subject: string,
+    role: UserRole,
+  ): {
     access_token: string;
     refresh_token: string;
     expires_in_seconds: number;
@@ -47,7 +50,9 @@ export class AuthService {
 
     if (this.redis) {
       const hash = crypto.createHash('sha256').update(refreshToken).digest('hex');
-      void this.redis.set(`auth:refresh:${refreshJti}`, hash, 'EX', 7 * 86400).catch(() => undefined);
+      void this.redis
+        .set(`auth:refresh:${refreshJti}`, hash, 'EX', 7 * 86400)
+        .catch(() => undefined);
     }
 
     return {

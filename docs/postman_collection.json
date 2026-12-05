@@ -1,0 +1,142 @@
+{
+  "info": {
+    "name": "Zetheta Wealth Notification Engine (BE-6B)",
+    "_postman_id": "493556b0-be6b-4d00-9000-000000000001",
+    "description": "Pre-configured Postman v2.1 collection covering Health, Auth, Event Ingestion, Preferences, Notifications, Analytics, Compliance, DLQ, Webhooks, and GDPR Privacy.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "usr_seed_0001" },
+    { "key": "notificationId", "value": "" },
+    { "key": "dlqId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Observability",
+      "item": [
+        { "name": "Health Deep Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Health Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/health/live" } },
+        { "name": "Health Readiness", "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" } },
+        { "name": "Prometheus Metrics", "request": { "method": "GET", "url": "{{baseUrl}}/metrics" } },
+        { "name": "Live Dashboard UI", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard" } }
+      ]
+    },
+    {
+      "name": "2. Authentication & RBAC",
+      "item": [
+        {
+          "name": "Issue Admin JWT Pair",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/token",
+            "body": { "mode": "raw", "raw": "{\n  \"subject\": \"ops_admin\",\n  \"role\": \"ADMIN\"\n}" }
+          }
+        },
+        {
+          "name": "Rotate Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Events & Notifications",
+      "item": [
+        {
+          "name": "Ingest Critical Margin Call (RISK-001)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"RISK-001\",\n  \"event_id\": \"EVT-DEMO-001\",\n  \"timestamp\": \"2026-12-05T07:30:00.000Z\",\n  \"source_system\": \"margin-engine\",\n  \"user_id\": \"{{userId}}\",\n  \"priority\": 1,\n  \"idempotency_key\": \"demo-risk-001\",\n  \"payload\": {\n    \"shortfall_amount\": 45000,\n    \"margin_account\": \"FO-99812\",\n    \"deadline\": \"2027-01-15T10:00:00.000Z\",\n    \"current_margin\": 120000,\n    \"required_margin\": 165000\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Preview Multi-Channel Template",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/notifications/preview",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"TXNX-001\",\n  \"user_id\": \"{{userId}}\",\n  \"locale\": \"hi\",\n  \"payload\": {\n    \"order_id\": \"ORD-8821\",\n    \"symbol\": \"RELIANCE\",\n    \"quantity\": 10,\n    \"price\": 2950,\n    \"exchange\": \"NSE\"\n  }\n}"
+            }
+          }
+        },
+        { "name": "Get Notification Status", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/notifications/{{notificationId}}" } },
+        { "name": "Track Click Engagement", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/track/click/{{notificationId}}" } }
+      ]
+    },
+    {
+      "name": "4. User Preferences",
+      "item": [
+        { "name": "Get User Preferences", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/users/{{userId}}/preferences" } },
+        {
+          "name": "Update Category Preferences (MKTX)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/users/{{userId}}/preferences",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"MKTX\",\n  \"channels\": { \"sms\": false, \"email\": true, \"push\": true, \"whatsapp\": false, \"in_app\": true },\n  \"digest_mode\": \"daily\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Analytics & Compliance",
+      "item": [
+        { "name": "Delivery Rates", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/delivery-rates?period=7d" } },
+        { "name": "Channel Performance", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/channel-performance?period=7d" } },
+        { "name": "Suppressed Notification Ledger", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/suppressed?period=7d" } },
+        { "name": "Event-Sourced State Log Metrics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/state-log?period=7d" } },
+        { "name": "Preference Change Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/preferences" } },
+        { "name": "Costs Breakdown", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/costs?period=7d" } },
+        { "name": "Opt-Out Trends", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/opt-out-trends" } },
+        { "name": "Language Delivery Breakdown", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/languages" } },
+        { "name": "Deduplication Incidents", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/dedup-incidents" } },
+        { "name": "A/B Test Significance", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/ab-tests?event_type=TXNX-001" } },
+        { "name": "Business Impact Scorecard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/analytics/business-impact" } },
+        { "name": "TRAI 90-Day Compliance Audit (JSON)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/compliance/audit-report?days=90" } },
+        { "name": "TRAI 90-Day Compliance Audit (CSV)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/compliance/audit-report?days=90&format=csv" } }
+      ]
+    },
+    {
+      "name": "6. DLQ, Webhooks & GDPR Privacy",
+      "item": [
+        { "name": "List DLQ Entries", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/dlq" } },
+        { "name": "Retry DLQ Entry", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/dlq/{{dlqId}}/retry" } },
+        { "name": "Discard DLQ Entry", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/dlq/{{dlqId}}/discard" } },
+        {
+          "name": "Signed DLR Webhook Callback",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-webhook-signature", "value": "<hmac-sha256>" }
+            ],
+            "url": "{{baseUrl}}/api/v1/webhooks/dlr/msg91",
+            "body": { "mode": "raw", "raw": "{\n  \"external_id\": \"msg91_mock_123\",\n  \"status\": \"DELIVERED\"\n}" }
+          }
+        },
+        { "name": "GDPR Right-to-Erasure", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/v1/users/{{userId}}/data" } }
+      ]
+    }
+  ]
+}

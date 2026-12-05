@@ -131,7 +131,10 @@ export async function runSeed(userCount = 1000): Promise<void> {
         await db('user_preferences').insert(prefRows).onConflict().ignore();
       }
     }
-    logger.info({ userCount, locales: LOCALES }, 'Seeded users, DND registry, consents, and preferences');
+    logger.info(
+      { userCount, locales: LOCALES },
+      'Seeded users, DND registry, consents, and preferences',
+    );
   }
 
   // Seed baseline delivery providers (used in Phase 2 routing/cost selection)

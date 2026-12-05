@@ -31,7 +31,12 @@ export class UserFeatureStore {
     this.localCache.set(vector.user_id, vector);
     if (this.redis) {
       try {
-        await this.redis.set(this.key(vector.user_id), JSON.stringify(vector), 'EX', this.ttlSeconds);
+        await this.redis.set(
+          this.key(vector.user_id),
+          JSON.stringify(vector),
+          'EX',
+          this.ttlSeconds,
+        );
       } catch {
         // Fallback retained in localCache
       }

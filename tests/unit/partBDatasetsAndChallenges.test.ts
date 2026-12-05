@@ -1,8 +1,5 @@
 import path from 'path';
-import {
-  parseEventsFromCsv,
-  streamCsvRows,
-} from '../../src/simulation/datasetLoader';
+import { parseEventsFromCsv, streamCsvRows } from '../../src/simulation/datasetLoader';
 import { runMarketCrashPartitionSimulation } from '../../src/simulation/challenges/marketCrashDrill';
 
 describe('Part B Phase 1: Simulation Sample Datasets & Market Crash Isolation', () => {

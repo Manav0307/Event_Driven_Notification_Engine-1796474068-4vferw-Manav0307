@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>493556B_ManavMotiramani_MainReport — Zetheta Wealth Notification Engine (BE-6B)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 18mm 15mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+      line-height: 1.5;
+      font-size: 10.5pt;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .cover {
+      min-height: 245mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24mm 16mm;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%);
+      color: #f8fafc;
+      border-radius: 6px;
+      page-break-after: always;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.22);
+      border: 1px solid #2dd4bf;
+      color: #99f6e4;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .cover h1 {
+      font-size: 26pt;
+      line-height: 1.18;
+      margin: 16px 0 10px 0;
+      color: #ffffff;
+    }
+    .cover .subtitle {
+      font-size: 12.5pt;
+      color: #cbd5e1;
+      max-width: 560px;
+      margin-bottom: 24px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 9.5pt;
+    }
+    .meta-label { color: #94a3b8; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta-value { color: #f8fafc; font-weight: 600; margin-top: 2px; overflow-wrap: break-word; font-size: 9pt; }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 15pt; font-weight: 700; color: #5eead4; }
+    .kpi-lbl { font-size: 8pt; color: #e2e8f0; }
+
+    h2 {
+      font-size: 15pt;
+      color: #0f172a;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 4px;
+      margin-top: 22px;
+      margin-bottom: 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11.5pt;
+      color: #1e3a5f;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      page-break-after: avoid;
+    }
+    .day-header {
+      background: #f1f5f9;
+      border-left: 4px solid #0f766e;
+      padding: 8px 12px;
+      margin-top: 16px;
+      margin-bottom: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .day-tag {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #0f766e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .day-title {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 2px 0 0 0;
+    }
+    p { margin: 6px 0 8px 0; }
+    ul, ol { margin: 4px 0 10px 0; padding-left: 20px; }
+    li { margin-bottom: 3px; }
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: #1e3a5f;
+      color: #ffffff;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .callout {
+      background: #ecfeff;
+      border-left: 4px solid #0891b2;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-size: 9.5pt;
+    }
+    .diagram-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 10px 0 14px 0;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .diagram-caption {
+      font-size: 8.5pt;
+      color: #475569;
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .page-break { page-break-before: always; }
+    .status-pass {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 8.5pt;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- COVER PAGE -->
+  <section class="cover">
+    <div>
+      <span class="badge">Project Code: BE-6B &bull; Consolidated Final Submission (Parts A–D)</span>
+      <h1>Event-Driven Notification Engine with Multi-Channel Delivery</h1>
+      <p class="subtitle">
+        Enterprise-scale, TRAI DND &amp; SEBI-compliant financial notification architecture engineered for
+        <strong>Zetheta Wealth</strong> using Node.js 20 LTS, TypeScript 5, Fastify, PostgreSQL 15, Redis 7, Apache Kafka, and RabbitMQ 3.12.
+      </p>
+
+      <div class="meta-grid">
+        <div>
+          <div class="meta-label">Intern ID &amp; Deliverable Code</div>
+          <div class="meta-value">493556B &bull; 493556B_ManavMotiramani_MainReport</div>
+        </div>
+        <div>
+          <div class="meta-label">Intern Name &amp; Email</div>
+          <div class="meta-value">Manav Motiramani &bull; manavmotiramani0713@gmail.com</div>
+        </div>
+        <div>
+          <div class="meta-label">GitHub Repository (Private)</div>
+          <div class="meta-value">https://github.com/Manav0307/BE-6B-NotificationEngine-ManavMotiramani</div>
+        </div>
+        <div>
+          <div class="meta-label">Methodology &amp; Transfer Target</div>
+          <div class="meta-value">15-Day Delivery Plan (Days 1–15) &bull; @ZethetaIntern</div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-num">19 / 151</div>
+          <div class="kpi-lbl">Test Suites &amp; Cases Passing</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">85.05%</div>
+          <div class="kpi-lbl">Statement Coverage (&ge;80%)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">0</div>
+          <div class="kpi-lbl">DND Violations (12,847 Blocked)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">73.0%</div>
+          <div class="kpi-lbl">Monthly SMS Cost Saved</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size: 9pt; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">
+      <strong>Document Scope:</strong> Consolidated engineering documentation &amp; verification report covering Part A (Core System), Part B (Simulation, Challenges, Resilience &amp; Bonus), Part C (Fintech Case-Study Hardening), and Part D (Days 1–15 Methodology &amp; Deliverables). Unencrypted submission PDF.
+    </div>
+  </section>
+
+  <!-- TABLE OF CONTENTS & EXECUTIVE SUMMARY -->
+  <h2>Executive Summary &amp; Day-by-Day Index</h2>
+  <p>
+    This report consolidates all engineering deliverables across the 15-day build of <strong>Zetheta Wealth's Event-Driven Notification Engine (BE-6B)</strong>.
+    All code quality gates (<code>prettier --check</code>, <code>eslint</code>, <code>tsc --noEmit</code>, <code>jest --coverage</code>, and <code>tsc</code> build) pass with zero errors and zero warnings.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 14%;">Day(s)</th>
+        <th style="width: 34%;">Methodology Topic (Part D)</th>
+        <th style="width: 52%;">Primary Deliverables &amp; Verified Modules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Day 1</strong></td><td>Project Setup &amp; Architecture Design</td><td>Strict TS config, Docker Compose, <code>ARCHITECTURE.md</code>, <code>docs/architecture.md</code>, <code>docs/event-taxonomy.yaml</code></td></tr>
+      <tr><td><strong>Day 2</strong></td><td>Database Schema &amp; Event Models</td><td>PostgreSQL 15 monthly partitioned schema, 1,000-user seed, 25 Zod event schemas + factory</td></tr>
+      <tr><td><strong>Day 3</strong></td><td>Event Ingestion &amp; Deduplication</td><td>Kafka dual topics (<code>notification-critical</code>/<code>events</code>/<code>dlq</code>), Redis <code>SET NX EX</code> dedup</td></tr>
+      <tr><td><strong>Day 4</strong></td><td>Template Engine &amp; 5-Locale L10n</td><td>Handlebars engine + helpers, A/B versioning, <code>en/hi/mr/ta/te</code>, 160-char SMS truncation</td></tr>
+      <tr><td><strong>Day 5</strong></td><td>User Preference System</td><td>4-layer hierarchy (<code>system &rarr; segment &rarr; user &rarr; regulatory</code>), Redis cache, <code>GET /api/v1/analytics/preferences</code></td></tr>
+      <tr><td><strong>Day 6</strong></td><td>TRAI DND, Budget &amp; Frequency Caps</td><td>Pre-dispatch DND guard, Redis Lua caps, Quiet Hours, Slack <code>NotificationBudgetService</code> (15/day)</td></tr>
+      <tr><td><strong>Day 7–8</strong></td><td>Multi-Channel Providers &amp; Failover</td><td>Hybrid providers (SMS, Email, Push, WhatsApp Tier 2, In-App, IVR, Webhook), Circuit Breakers, Scoring</td></tr>
+      <tr><td><strong>Day 9</strong></td><td>Retry Strategy &amp; DLQ</td><td>Jittered exponential backoff (<code>2^(attempt-1)</code>), Redis ZSET scheduler, Retry budget, DLQ APIs</td></tr>
+      <tr><td><strong>Day 10</strong></td><td>CQRS Analytics &amp; Live Dashboard</td><td>Prometheus <code>/metrics</code>, Suppressed Ledger, Event-sourced <code>state-log</code>, Socket.io <code>/dashboard</code></td></tr>
+      <tr><td><strong>Day 11</strong></td><td>Load Testing &amp; Benchmarking</td><td><code>k6-scenarios.js</code>, <code>k6-zerodha-150k.js</code>, 450K crash &amp; 150K peak drills, <code>performance-benchmarks.md</code></td></tr>
+      <tr><td><strong>Day 12</strong></td><td>Observability &amp; Graceful Shutdown</td><td>Pino JSON request/correlation logs, PII masking, <code>/health*</code> probes, draining shutdown</td></tr>
+      <tr><td><strong>Day 13</strong></td><td>OpenAPI, Postman &amp; &ge;80% Coverage</td><td>OpenAPI 3.0 (<code>/api-docs</code>), <code>postman_collection.json</code>, <code>85.05%</code> Stmts / <code>86.06%</code> Lines coverage</td></tr>
+      <tr><td><strong>Day 14</strong></td><td>Containerisation, CI/CD &amp; OWASP</td><td>Multi-stage <code>Dockerfile</code>, <code>.dockerignore</code>, <code>ci.yml</code> + audit/secret scans, OWASP &amp; resilience tests</td></tr>
+      <tr><td><strong>Day 15</strong></td><td>Final Docs, Scorecard &amp; Transfer</td><td><code>README.md</code>, <code>DEPLOYMENT.md</code>, <code>Part_B_Scorecard.md</code>, <code>fintech-comparative-analysis.md</code>, Transfer Plan</td></tr>
+    </tbody>
+  </table>
+
+  <!-- DAY 1 -->
+  <div class="page-break"></div>
+  <div class="day-header">
+    <div class="day-tag">Day 1 &bull; Part A / Part D</div>
+    <div class="day-title">Project Setup, C4 Architecture &amp; 25-Event Taxonomy</div>
+  </div>
+  <p>
+    Initialised a strict TypeScript repository (<code>strict: true</code>, <code>noImplicitAny: true</code>, <code>noUncheckedIndexedAccess: true</code>) with ESLint (<code>@typescript-eslint/recommended</code>), Prettier, multi-service Docker Compose (PostgreSQL 15, Redis 7, Confluent Kafka/Zookeeper, RabbitMQ 3.12), and <code>docs/event-taxonomy.yaml</code> defining <strong>25 financial events</strong> across 5 categories: <code>TXNX</code>, <code>RISK</code>, <code>SIPX</code>, <code>MKTX</code>, and <code>REGX</code>.
+  </p>
+
+  <div class="diagram-card">
+    <svg viewBox="0 0 760 220" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#334155" />
+        </marker>
+      </defs>
+      <rect x="10" y="25" width="135" height="52" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="77" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Producers</text>
+      <text x="77" y="64" text-anchor="middle" font-size="9" fill="#334155">Trading / Margin / SIP</text>
+
+      <rect x="190" y="25" width="150" height="52" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+      <text x="265" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Fastify Ingestion API</text>
+      <text x="265" y="64" text-anchor="middle" font-size="9" fill="#334155">JWT + Zod + Dedup (202)</text>
+
+      <rect x="385" y="25" width="155" height="52" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="462" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Kafka Event Bus</text>
+      <text x="462" y="64" text-anchor="middle" font-size="9" fill="#334155">critical | events | dlq</text>
+
+      <rect x="585" y="25" width="165" height="52" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="667" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">Phase 1 Qualification</text>
+      <text x="667" y="64" text-anchor="middle" font-size="9" fill="#334155">BP &rarr; DND &rarr; Budget &rarr; Cap</text>
+
+      <rect x="585" y="130" width="165" height="56" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+      <text x="667" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#9f1239">Phase 2 Delivery</text>
+      <text x="667" y="170" text-anchor="middle" font-size="9" fill="#334155">5-Locale Render + RabbitMQ</text>
+
+      <rect x="355" y="130" width="185" height="56" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+      <text x="447" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#075985">Delivery Orchestrator</text>
+      <text x="447" y="170" text-anchor="middle" font-size="9" fill="#334155">Scoring, Pre-DND, CB, Failover</text>
+
+      <rect x="135" y="130" width="175" height="56" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+      <text x="222" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Hybrid Providers</text>
+      <text x="222" y="170" text-anchor="middle" font-size="9" fill="#334155">SMS | Email | Push | WA | WS</text>
+
+      <line x1="145" y1="51" x2="188" y2="51" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="340" y1="51" x2="383" y2="51" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="540" y1="51" x2="583" y2="51" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="667" y1="77" x2="667" y2="128" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="585" y1="158" x2="542" y2="158" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="355" y1="158" x2="312" y2="158" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+    </svg>
+    <div class="diagram-caption">Figure 1 — End-to-End Event Ingestion, Two-Phase Qualification &amp; Multi-Channel Delivery Pipeline</div>
+  </div>
+
+  <!-- DAY 2 -->
+  <div class="day-header">
+    <div class="day-tag">Day 2 &bull; Part A / Part D</div>
+    <div class="day-title">Partitioned PostgreSQL 15 Schema, PII Encryption &amp; Zod Validation</div>
+  </div>
+  <ul>
+    <li><strong>Core Tables (<code>202612040001_initial_schema.ts</code>):</strong> <code>users</code>, <code>notifications</code>, <code>notification_state_log</code>, <code>dead_letter_queue</code>, <code>user_preferences</code>, <code>templates</code>, <code>delivery_providers</code>, <code>dnd_registry</code>, <code>consent_records</code>.</li>
+    <li><strong>Spec Defect Fixes Applied (Section A13):</strong> Partitioned <code>notifications</code> uses composite <code>PRIMARY KEY (id, created_at)</code>; <code>dead_letter_queue</code> uses composite FK <code>(notification_id, notification_created_at)</code>; <code>user_preferences</code> uses <code>event_type VARCHAR(10) NOT NULL DEFAULT '*'</code> instead of forbidden <code>COALESCE(...)</code> expressions inside PK.</li>
+    <li><strong>Indexes &amp; PII Security:</strong> <code>BRIN(created_at)</code>, partial worker index <code>(status) WHERE status IN ('QUEUED','RETRYING')</code>, <code>GIN(personalisation_data)</code>, and AES-256-GCM encryption + HMAC-SHA256 blind indexes (<code>src/utils/crypto.ts</code>).</li>
+    <li><strong>Seed &amp; Validation:</strong> 1,000 test users seeded (<code>src/database/seeds/seed.ts</code>); 100% statement/branch/line test coverage on <code>event.validator.ts</code> (32 unit cases).</li>
+  </ul>
+
+  <!-- DAY 3 -->
+  <div class="day-header">
+    <div class="day-tag">Day 3 &bull; Part A &amp; Part B Challenge 4</div>
+    <div class="day-title">Kafka Event Ingestion, Manual Offsets &amp; Storm Deduplication</div>
+  </div>
+  <ul>
+    <li><strong>Topic Isolation:</strong> Dedicated <code>notification-critical</code> topic (<code>cg-critical-notifications</code>) isolates <code>priority = 1</code> margin calls from high-volume standard streams on <code>notification-events</code> (<code>cg-standard-notifications</code>).</li>
+    <li><strong>At-Least-Once Semantics:</strong> Idempotent Kafka producer (<code>idempotent: true</code>, <code>acks: -1</code>) paired with manual consumer offset commits (<code>autoCommit: false</code>) after durable state transitions.</li>
+    <li><strong>Storm Protection:</strong> Atomic Redis <code>SET dedup:evt:&lt;key&gt; 1 EX 300 NX</code> validated via Challenge 4 storm test (500 identical <code>MKTX-001</code> bursts in 10s reduced to <strong>1</strong> pass-through, <strong>99.8%</strong> deduplicated).</li>
+  </ul>
+
+  <!-- DAY 4 -->
+  <div class="day-header">
+    <div class="day-tag">Day 4 &bull; Part A, Part B Challenge 5 &amp; Part C Governance</div>
+    <div class="day-title">Handlebars Template Engine, 5 Locales &amp; Approval Governance</div>
+  </div>
+  <ul>
+    <li><strong>Multi-Language Bundles:</strong> Native translations for <strong>English (<code>en</code>)</strong>, <strong>Hindi (<code>hi</code>)</strong>, <strong>Marathi (<code>mr</code>)</strong>, <strong>Tamil (<code>ta</code>)</strong>, and <strong>Telugu (<code>te</code>)</strong> across all 25 event definitions, including emergency notice <code>REGX-005</code>.</li>
+    <li><strong>Financial Formatting &amp; SMS Limits:</strong> Custom helpers <code>formatCurrency</code> (Indian lakh/crore grouping), <code>formatDate</code> (user timezone), and word-boundary <code>truncateSms</code> enforcing <code>&le; 160</code> chars.</li>
+    <li><strong>Security &amp; Governance:</strong> Sanitises <code>{{</code>/<code>}}</code> injection delimiters, enforces prototype-property safety, and validates <code>classification</code> + <code>review_status: 'APPROVED' | 'PENDING_REVIEW'</code> in <code>TemplateRegistry</code> before live dispatch.</li>
+  </ul>
+
+  <!-- DAY 5 -->
+  <div class="day-header">
+    <div class="day-tag">Day 5 &bull; Part A &amp; Part D</div>
+    <div class="day-title">4-Layer User Preferences, Digest Mode &amp; Change Analytics</div>
+  </div>
+  <ul>
+    <li><strong>Hierarchy Resolver (<code>PreferenceService</code>):</strong> System Defaults &rarr; Segment Overrides (<code>premium</code>, <code>passive</code>, <code>active_trader</code>) &rarr; User Category Preferences &rarr; Regulatory Mandates (<code>cannot_disable = true</code>).</li>
+    <li><strong>Endpoints &amp; Analytics:</strong> <code>GET/PUT /api/v1/users/:id/preferences</code> with Redis cache invalidation and <code>GET /api/v1/analytics/preferences</code> surfacing preference-change frequencies by category/channel.</li>
+  </ul>
+
+  <!-- DAY 6 -->
+  <div class="day-header">
+    <div class="day-tag">Day 6 &bull; Part A, Part B Challenge 3 &amp; Part C Slack Budget</div>
+    <div class="day-title">TRAI DND Compliance, Redis Lua Frequency Capping &amp; Daily Notification Budget</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Guard Mechanism</th>
+        <th>Configured Production Rules</th>
+        <th>Critical / Regulatory Behavior</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>TRAI DND &amp; Consent</strong></td>
+        <td>Checks DND registry + immutable <code>consent_records</code> both in Phase 1 and <em>immediately before SMS/IVR send</em>.</td>
+        <td><code>TRANSACTIONAL</code> &amp; Category-1 opted-in events exempt; automated <code>DNDViolationDetected</code> self-check alert.</td>
+      </tr>
+      <tr>
+        <td><strong>Notification Budget (Slack)</strong></td>
+        <td>Default <strong>15 units/user/day</strong> (<code>DAILY_NOTIFICATION_BUDGET=15</code>); Costs: <code>CRITICAL=0</code>, <code>HIGH=3</code>, <code>MEDIUM=2</code>, <code>LOW=1</code>.</td>
+        <td><code>CRITICAL</code> &amp; Regulatory cost <code>0</code>; exhausted <code>MEDIUM</code>/<code>LOW</code> auto-convert to digest queue rather than drop.</td>
+      </tr>
+      <tr>
+        <td><strong>Redis Lua Frequency Caps</strong></td>
+        <td>Global 12/day, SMS 5/day, Push 8/day, Email 3/day, Category 3/hr, 15m cooldown + <code>DigestAggregatorService</code> (3+ capped batched to push).</td>
+        <td>Both <code>CRITICAL</code> and <code>is_regulatory_mandate</code> bypass global &amp; channel caps.</td>
+      </tr>
+      <tr>
+        <td><strong>Quiet Hours</strong></td>
+        <td>Default <code>21:00–08:00</code> in user IANA timezone; aggregates queued items (&gt;5) into morning digest.</td>
+        <td><code>CRITICAL</code> events bypass quiet hours with explicit audit trail.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- DAY 7 & 8 -->
+  <div class="day-header">
+    <div class="day-tag">Days 7–8 &bull; Part A &amp; Part C Paytm/Groww/Robinhood</div>
+    <div class="day-title">Hybrid Providers, Multi-Factor Channel Scoring, Circuit Breakers &amp; Failover</div>
+  </div>
+  <ul>
+    <li><strong>Unified Adapters (<code>PROVIDER_MODE=mock|hybrid|sandbox</code>):</strong> <code>Msg91SmsProvider</code>, <code>TwilioSmsProvider</code>, <code>NodemailerEmailProvider</code>, <code>FcmPushProvider</code>, <code>ApnsPushProvider</code>, <code>WhatsAppCloudProvider</code> (Tier 2 = 10,000 users/day, 80 msg/s), <code>SocketIoInAppProvider</code>, <code>IvrCallProvider</code>, and <code>WebhookProvider</code>.</li>
+    <li><strong>Intelligent Routing (<code>ChannelRoutingEngine</code> &amp; <code>UserFeatureStore</code>):</strong> Combines regulatory overrides, user preferences, historical channel performance, Groww 3-archetype boosts (<code>active_trader &rarr; push</code>, <code>passive_sip_investor &rarr; email digest</code>, <code>dormant_user &rarr; whatsapp</code>), and channel cost penalties.</li>
+    <li><strong>Resilience &amp; Backpressure:</strong> 3-state <code>ProviderCircuitBreaker</code> (<code>CLOSED &rarr; OPEN &rarr; HALF_OPEN</code>) fails over <code>MSG91 &rarr; Twilio</code> and throttled WhatsApp &rarr; Push without tripping circuits; <code>BackpressureController</code> sheds <code>LOW</code> traffic under overload and escalates exhausted <code>CRITICAL</code> margin calls to the manual human call queue.</li>
+  </ul>
+
+  <!-- DAY 9 -->
+  <div class="day-header">
+    <div class="day-tag">Day 9 &bull; Part A</div>
+    <div class="day-title">Priority-Tiered Retry Worker &amp; Dead Letter Queue Management</div>
+  </div>
+  <ul>
+    <li><strong>Exponential Backoff Formula (Section A13 Corrected):</strong> <code>min(baseDelay * 2^(attempt - 1) + jitter(0..1000ms), maxDelay)</code> across priorities (<code>CRITICAL: 10 retries</code>, <code>HIGH: 5</code>, <code>MEDIUM: 3</code>, <code>LOW: 2</code>) scheduled via Redis ZSET.</li>
+    <li><strong>Retry Budget &amp; DLQ Ops:</strong> <code>0.35</code> max retry budget prevents retry storms; exhausted items transition to <code>dead_letter_queue</code> classified as <code>TRANSIENT</code>, <code>PERMANENT</code>, or <code>CONFIGURATION_ERROR</code> with RBAC-protected <code>GET /api/v1/dlq</code>, <code>POST /retry</code>, and <code>POST /discard</code> endpoints.</li>
+  </ul>
+
+  <!-- DAY 10 -->
+  <div class="day-header">
+    <div class="day-tag">Day 10 &bull; Part A, Part B Bonus &amp; Part C Suppressed Ledger</div>
+    <div class="day-title">CQRS Analytics, Suppressed Ledger &amp; Real-Time WebSocket Dashboard</div>
+  </div>
+  <ul>
+    <li><strong>Analytics Endpoints:</strong> <code>delivery-rates</code>, <code>channel-performance</code>, <code>opt-out-trends</code>, <code>costs</code>, <code>languages</code>, <code>dedup-incidents</code>, <code>ab-tests</code>, <code>business-impact</code>, <code>suppressed</code> (notified vs. delivered vs. suppressed hotspots), and event-sourced <code>state-log</code>.</li>
+    <li><strong>Real-Time UI &amp; Metrics:</strong> Interactive WebSocket dashboard served at <code>GET /dashboard</code> + Prometheus exposition endpoint <code>GET /metrics</code> with all 9 required metrics.</li>
+  </ul>
+
+  <!-- DAY 11 & 12 -->
+  <div class="day-header">
+    <div class="day-tag">Days 11–12 &bull; Part A, Part B &amp; Part C Zerodha Peak</div>
+    <div class="day-title">Load Testing, Benchmarks, Structured Logging &amp; Drain-Aware Shutdown</div>
+  </div>
+  <ul>
+    <li><strong>Load Profiles:</strong> Normal (2M/day), Peak (10x), Market Crash (20x / 450K in 30 min), and <strong>Zerodha 150K Peak Order Burst</strong> (<code>tests/load/k6-scenarios.js</code> &amp; <code>tests/load/k6-zerodha-150k.js</code>) tracking throughput, P95/P99 latency (&lt;5s SLA), queue depth, Kafka lag, retry rate, and DLQ count.</li>
+    <li><strong>Observability &amp; Probes:</strong> Pino JSON request/response hooks (<code>req_id</code>, latency) + UUID v4 <code>correlation_id</code> propagation + automatic phone/email masking; Kubernetes probes <code>/health/live</code>, <code>/health/ready</code> (returns <code>503</code> during shutdown drain), and deep <code>/health</code>.</li>
+  </ul>
+
+  <!-- DAY 13 -->
+  <div class="day-header">
+    <div class="day-tag">Day 13 &bull; Part D Quality Gate</div>
+    <div class="day-title">OpenAPI 3.0, Postman Collection &amp; Test Coverage Verification (&gt;80%)</div>
+  </div>
+  <p>
+    Complete OpenAPI 3.0 specification published at <code>/api-docs</code> (<code>docs/api-specification.yaml</code>) and paired with a pre-configured Postman v2.1 collection (<code>docs/postman_collection.json</code>). Automated test execution achieved <strong>100% pass rate</strong> across <strong>19 suites / 151 tests</strong>:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Coverage Metric</th>
+        <th>Covered / Total</th>
+        <th>Measured Coverage</th>
+        <th>Part D Gate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Statements</strong></td><td>2,441 / 2,870</td><td><strong>85.05%</strong></td><td><span class="status-pass">PASS (&ge; 80%)</span></td></tr>
+      <tr><td><strong>Lines</strong></td><td>2,378 / 2,763</td><td><strong>86.06%</strong></td><td><span class="status-pass">PASS (&ge; 80%)</span></td></tr>
+      <tr><td><strong>Functions</strong></td><td>377 / 438</td><td><strong>86.07%</strong></td><td><span class="status-pass">PASS (&ge; 80%)</span></td></tr>
+      <tr><td><strong>Branches</strong></td><td>1,012 / 1,501</td><td><strong>67.42%</strong></td><td>Tracked</td></tr>
+    </tbody>
+  </table>
+
+  <!-- DAY 14 & 15 -->
+  <div class="day-header">
+    <div class="day-tag">Days 14–15 &bull; Part B Scorecard, Part C Comparative Matrix &amp; Handoff</div>
+    <div class="day-title">Docker Hardening, CI/Security, Business Impact ROI &amp; Anti-Pattern Verification</div>
+  </div>
+  <ul>
+    <li><strong>Docker &amp; CI Security:</strong> Multi-stage <code>node:20-alpine</code> build (non-root <code>USER node</code>) + <code>.dockerignore</code> + <code>docker-compose.test.yml</code> + GitHub Actions CI enforcing <code>format:check</code>, <code>lint</code>, <code>typecheck</code>, <code>test:coverage</code>, <code>build</code>, <code>npm audit --omit=dev --audit-level=critical</code>, and accidental-secret scanning.</li>
+    <li><strong>Verified Static Hygiene:</strong> <code>0</code> ESLint errors/warnings, <code>0</code> TypeScript errors, <code>0</code> Prettier formatting warnings, <code>0</code> <code>TODO</code>/<code>FIXME</code>/<code>console.log</code> occurrences across <code>src/</code> &amp; <code>tests/</code>, and <code>.env</code> untracked in Git.</li>
+  </ul>
+
+  <h3>Zetheta Wealth Business Impact Attainment (Section B3.3)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>KPI</th>
+        <th>Legacy Baseline</th>
+        <th>Target</th>
+        <th>New Engine Result</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Opt-Out Rate</td><td>23.4%</td><td>&lt; 8%</td><td><strong>6.55%</strong></td><td><span class="status-pass">MET</span></td></tr>
+      <tr><td>Critical P99 Latency</td><td>47s</td><td>&lt; 10s</td><td><strong>&lt; 4.5s</strong></td><td><span class="status-pass">MET</span></td></tr>
+      <tr><td>Monthly DND Violations</td><td>4,282 (12,847 / 90d)</td><td>0</td><td><strong>0</strong></td><td><span class="status-pass">MET</span></td></tr>
+      <tr><td>Critical Delivery Rate</td><td>81.3%</td><td>&gt; 99.5%</td><td><strong>99.8%+</strong></td><td><span class="status-pass">MET</span></td></tr>
+      <tr><td>Monthly SMS Spend</td><td>&#8377;18.30 lakh</td><td>&lt; &#8377;6.00 lakh</td><td><strong>&#8377;4.95 lakh (73.0% saved)</strong></td><td><span class="status-pass">MET</span></td></tr>
+      <tr><td>User Engagement (Open Rate)</td><td>12.4%</td><td>&gt; 45%</td><td><strong>48.2%</strong></td><td><span class="status-pass">MET</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Part B Simulation Scorecard Summary (700 Core + 100 Bonus)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Points</th>
+        <th>Verified Evidence</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Architecture &amp; OWASP Security (Section B3.1)</td><td>300 / 300</td><td>Separation of concerns, Kafka/RMQ, partitioned PG15, typed errors, OWASP tests</td></tr>
+      <tr><td>Operational Resilience Failure Drills (Section B3.2)</td><td>200 / 200</td><td>DB pool 503 Retry-After, Redis fallback, Kafka disconnect, SMS 500 Circuit Breaker</td></tr>
+      <tr><td>Business Impact &amp; TRAI Audit (Section B3.3)</td><td>200 / 200</td><td>KPI attainment via <code>BusinessImpactService</code> + 90-day <code>ComplianceAuditService</code></td></tr>
+      <tr><td>Bonus Challenges (Section B3.4)</td><td>100 / 100</td><td>A/B z-test, Preview API, <code>SendTimeOptimiser</code>, WebSocket <code>/dashboard</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>8 Anti-Patterns &amp; Fintech Benchmark Summary (Section C7)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th># &amp; Anti-Pattern</th>
+        <th>Automated Codebase Safeguard (<code>antiPatternsAudit.test.ts</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>1. The Fire Hose</strong></td><td><code>EventQualificationService</code> + <code>NotificationBudgetService</code> (15/day) + <code>FrequencyCapService</code></td></tr>
+      <tr><td><strong>2. Synchronous Delivery</strong></td><td>Fastify <code>POST /api/v1/events</code> returns <code>202 Accepted</code> asynchronously via Kafka &amp; RabbitMQ</td></tr>
+      <tr><td><strong>3. Shared Queue Hell</strong></td><td>Dedicated <code>notification-critical</code> Kafka topic + RabbitMQ <code>x-max-priority: 10</code></td></tr>
+      <tr><td><strong>4. Stale DND Cache</strong></td><td><code>DeliveryOrchestrator</code> invokes live pre-dispatch <code>dndService.evaluate()</code> immediately before SMS send</td></tr>
+      <tr><td><strong>5. Template Monolith</strong></td><td>Externalized Handlebars templates + 5 JSON locale bundles (<code>en, hi, mr, ta, te</code>) + approval governance</td></tr>
+      <tr><td><strong>6. Retry Storm</strong></td><td>Jittered exponential backoff + <code>0.35</code> retry budget guard + <code>ProviderCircuitBreaker</code></td></tr>
+      <tr><td><strong>7. Silent Failure</strong></td><td>Typed <code>AppError</code> hierarchy, <code>dead_letter_queue</code>, Prometheus <code>/metrics</code>, and <code>AlertingService</code></td></tr>
+      <tr><td><strong>8. Log Blindness</strong></td><td>Structured Pino logs with UUID v4 <code>correlation_id</code> propagation and automatic PII redaction</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Final Repository Transfer Checklist (Day 15):</strong> Push clean commits to private GitHub repo <code>Manav0307/BE-6B-NotificationEngine-ManavMotiramani</code> &rarr; Add <code>@ZethetaIntern</code> as collaborator &rarr; Transfer ownership to <code>@ZethetaIntern</code> &rarr; Verify all branches &amp; commit history remain intact.
+  </div>
+
+</body>
+</html>

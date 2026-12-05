@@ -10,7 +10,10 @@ import { EventDeduplicator } from '../../src/events/deduplication';
 import { createTestEvent } from '../../src/events/factory';
 import { validateIngestEvent } from '../../src/events/validators/event.validator';
 import { NotificationPipelineEngine } from '../../src/notifications/engine/enrichmentPipeline';
-import type { QueuePublisher, QueuedDeliveryMessage } from '../../src/notifications/routing/rabbitmqPublisher';
+import type {
+  QueuePublisher,
+  QueuedDeliveryMessage,
+} from '../../src/notifications/routing/rabbitmqPublisher';
 import { PreferenceService } from '../../src/preferences/preferenceService';
 import { TemplateEngine } from '../../src/templates/engine/templateEngine';
 import { encryptPii, hashPiiForLookup } from '../../src/utils/crypto';
@@ -50,8 +53,7 @@ function createInMemoryDbForPhase2() {
     });
 
   const makeTable = (name: string) => {
-    const store =
-      name === 'users' ? users : name === 'notifications' ? notifications : stateLogs;
+    const store = name === 'users' ? users : name === 'notifications' ? notifications : stateLogs;
 
     const qb = (
       eqFilters: Array<Record<string, unknown>> = [],
@@ -98,7 +100,9 @@ function createInMemoryDbForPhase2() {
           return [1];
         },
         then<TResult1 = Array<Record<string, unknown>>, TResult2 = never>(
-          onfulfilled?: ((value: Array<Record<string, unknown>>) => TResult1 | PromiseLike<TResult1>) | null,
+          onfulfilled?:
+            | ((value: Array<Record<string, unknown>>) => TResult1 | PromiseLike<TResult1>)
+            | null,
           onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
         ) {
           return Promise.resolve(runFilter()).then(onfulfilled, onrejected);
@@ -111,8 +115,9 @@ function createInMemoryDbForPhase2() {
   };
 
   const db = ((table: string) => makeTable(table)) as unknown as Knex;
-  (db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }).transaction =
-    async (fn) => fn(db);
+  (
+    db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }
+  ).transaction = async (fn) => fn(db);
 
   return { db, userUuid, externalUserId, notifications, stateLogs };
 }

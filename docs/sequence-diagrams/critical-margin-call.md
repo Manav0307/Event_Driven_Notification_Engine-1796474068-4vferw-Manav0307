@@ -22,7 +22,7 @@ sequenceDiagram
   ENR->>ENR: Resolve encrypted user context & 5-locale template (hi/en)
   ENR->>DND: Check DND (TRANSACTIONAL exempt) & Freq Cap (CRITICAL bypass, audited)
   DND-->>ENR: Allowed + Quiet Hours bypassed (CRITICAL)
-  ENR->>RMQ: Publish to notifications.sms & notifications.push (priority=10)
+  ENR->>RMQ: Publish to notifications.sms & notifications.push (logical priority=1 -> AMQP x-max-priority=10)
   par Simultaneous Critical Delivery
     RMQ->>SMS: Dispatch SMS (final pre-dispatch DND check)
     SMS-->>SMS: If MSG91 fails -> Circuit Breaker -> Twilio failover

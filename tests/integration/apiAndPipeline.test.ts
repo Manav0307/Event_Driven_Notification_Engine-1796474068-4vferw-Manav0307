@@ -7,7 +7,10 @@ import { QuietHoursService } from '../../src/compliance/quiet-hours/quietHoursSe
 import { EventDeduplicator } from '../../src/events/deduplication';
 import { createTestEvent } from '../../src/events/factory';
 import { NotificationPipelineEngine } from '../../src/notifications/engine/enrichmentPipeline';
-import type { QueuedDeliveryMessage, QueuePublisher } from '../../src/notifications/routing/rabbitmqPublisher';
+import type {
+  QueuedDeliveryMessage,
+  QueuePublisher,
+} from '../../src/notifications/routing/rabbitmqPublisher';
 import { PreferenceService } from '../../src/preferences/preferenceService';
 import { TemplateEngine } from '../../src/templates/engine/templateEngine';
 import { encryptPii, hashPiiForLookup } from '../../src/utils/crypto';
@@ -65,9 +68,7 @@ function createInMemoryDb() {
 
     const queryBuilder = (filters: Array<Record<string, unknown>> = []) => {
       const applyFilters = () =>
-        store.filter((row) =>
-          filters.length === 0 ? true : filters.some((f) => matches(row, f)),
-        );
+        store.filter((row) => (filters.length === 0 ? true : filters.some((f) => matches(row, f))));
 
       return {
         where(cond: Record<string, unknown>) {
@@ -83,9 +84,7 @@ function createInMemoryDb() {
           return applyFilters()[0];
         },
         async update(updates: Record<string, unknown>) {
-          const matched = store.filter((row) =>
-            filters.every((f) => matches(row, f)),
-          );
+          const matched = store.filter((row) => filters.every((f) => matches(row, f)));
           for (const row of matched) {
             Object.assign(row, updates);
           }
@@ -138,10 +137,11 @@ function createInMemoryDb() {
   };
 
   const db = ((tableName: string) => makeTable(tableName)) as unknown as Knex;
-  (db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }).transaction =
-    async (fn) => {
-      await fn(db);
-    };
+  (
+    db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }
+  ).transaction = async (fn) => {
+    await fn(db);
+  };
 
   return { db, notifications, stateLogs, preferences, externalUserId };
 }

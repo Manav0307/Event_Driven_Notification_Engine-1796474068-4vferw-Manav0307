@@ -28,7 +28,9 @@ export class FcmPushProvider implements DeliveryProvider {
 
   public async validateRecipient(address: string): Promise<ValidationResult> {
     const valid = address.trim().length >= 8;
-    return valid ? { valid: true } : { valid: false, reason: 'Invalid FCM device registration token' };
+    return valid
+      ? { valid: true }
+      : { valid: false, reason: 'Invalid FCM device registration token' };
   }
 
   private async fetchAccessToken(): Promise<string> {

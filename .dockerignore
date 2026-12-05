@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.git
+.env
+*.log
+*.pdf
+data/simulation/full
+problem_description
+tests
+docs
+.github
+Part_*.md

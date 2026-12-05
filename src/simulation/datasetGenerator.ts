@@ -294,14 +294,47 @@ export async function generateDeliveryFailuresCsv(
     'timestamp',
   ]);
 
-  const reasonMap: Record<string, { channel: string; provider: string; msg: string; status: string }> = {
-    invalid_recipient: { channel: 'sms', provider: 'msg91', msg: 'Invalid phone format', status: 'DLQ' },
-    provider_timeout: { channel: 'sms', provider: 'msg91', msg: 'Gateway read timeout', status: 'FAILED' },
-    rate_limited: { channel: 'whatsapp', provider: 'whatsapp_cloud', msg: 'HTTP 429 tier cap', status: 'RETRYING' },
-    network_error: { channel: 'email', provider: 'nodemailer_ethereal', msg: 'ECONNRESET SMTP', status: 'FAILED' },
-    invalid_template: { channel: 'whatsapp', provider: 'whatsapp_cloud', msg: 'Template unapproved', status: 'DLQ' },
+  const reasonMap: Record<
+    string,
+    { channel: string; provider: string; msg: string; status: string }
+  > = {
+    invalid_recipient: {
+      channel: 'sms',
+      provider: 'msg91',
+      msg: 'Invalid phone format',
+      status: 'DLQ',
+    },
+    provider_timeout: {
+      channel: 'sms',
+      provider: 'msg91',
+      msg: 'Gateway read timeout',
+      status: 'FAILED',
+    },
+    rate_limited: {
+      channel: 'whatsapp',
+      provider: 'whatsapp_cloud',
+      msg: 'HTTP 429 tier cap',
+      status: 'RETRYING',
+    },
+    network_error: {
+      channel: 'email',
+      provider: 'nodemailer_ethereal',
+      msg: 'ECONNRESET SMTP',
+      status: 'FAILED',
+    },
+    invalid_template: {
+      channel: 'whatsapp',
+      provider: 'whatsapp_cloud',
+      msg: 'Template unapproved',
+      status: 'DLQ',
+    },
     dnd_blocked: { channel: 'sms', provider: 'msg91', msg: 'TRAI DND active', status: 'DND' },
-    expired_token: { channel: 'push', provider: 'fcm', msg: 'Unregistered FCM token', status: 'DLQ' },
+    expired_token: {
+      channel: 'push',
+      provider: 'fcm',
+      msg: 'Unregistered FCM token',
+      status: 'DLQ',
+    },
   };
 
   for (let i = 0; i < count; i++) {
@@ -354,11 +387,31 @@ export async function generateUserComplaintsCsv(
   ]);
 
   const descMap: Record<string, { channel: string; eventType: string; text: string }> = {
-    too_many_notifications: { channel: 'push', eventType: 'MKTX-001', text: 'Received 20+ price alerts in an hour' },
-    wrong_time: { channel: 'sms', eventType: 'SIPX-004', text: 'Promotional SMS received at 23:45 IST' },
-    irrelevant_content: { channel: 'email', eventType: 'MKTX-005', text: 'Received English alert instead of Hindi' },
-    wrong_channel: { channel: 'sms', eventType: 'MKTX-004', text: 'Preferred push/in-app instead of SMS' },
-    missing_critical_notification: { channel: 'sms', eventType: 'RISK-001', text: 'Margin call arrived after deadline' },
+    too_many_notifications: {
+      channel: 'push',
+      eventType: 'MKTX-001',
+      text: 'Received 20+ price alerts in an hour',
+    },
+    wrong_time: {
+      channel: 'sms',
+      eventType: 'SIPX-004',
+      text: 'Promotional SMS received at 23:45 IST',
+    },
+    irrelevant_content: {
+      channel: 'email',
+      eventType: 'MKTX-005',
+      text: 'Received English alert instead of Hindi',
+    },
+    wrong_channel: {
+      channel: 'sms',
+      eventType: 'MKTX-004',
+      text: 'Preferred push/in-app instead of SMS',
+    },
+    missing_critical_notification: {
+      channel: 'sms',
+      eventType: 'RISK-001',
+      text: 'Margin call arrived after deadline',
+    },
   };
 
   for (let i = 0; i < count; i++) {
@@ -395,9 +448,21 @@ export async function generateLegacyBaselineDumps(
 ): Promise<{ dndViolationsPath: string; deliveryPerformancePath: string }> {
   const dndViolationsPath = path.join(outDir, 'dnd_violations_legacy.csv');
   const dndStream = fs.createWriteStream(dndViolationsPath, { encoding: 'utf8' });
-  await writeLine(dndStream, ['violation_id', 'user_id', 'event_type', 'root_cause', 'penalty_risk_inr', 'timestamp']);
+  await writeLine(dndStream, [
+    'violation_id',
+    'user_id',
+    'event_type',
+    'root_cause',
+    'penalty_risk_inr',
+    'timestamp',
+  ]);
 
-  const causes = ['stale_dnd_db', 'promotional_tagged_transactional', 'missing_consent_record', 'race_condition'];
+  const causes = [
+    'stale_dnd_db',
+    'promotional_tagged_transactional',
+    'missing_consent_record',
+    'race_condition',
+  ];
   for (let i = 0; i < dndViolationCount; i++) {
     await writeLine(dndStream, [
       `DNDV-${String(i + 1).padStart(5, '0')}`,
@@ -412,7 +477,15 @@ export async function generateLegacyBaselineDumps(
 
   const deliveryPerformancePath = path.join(outDir, 'delivery_performance_legacy.csv');
   const perfStream = fs.createWriteStream(deliveryPerformancePath, { encoding: 'utf8' });
-  await writeLine(perfStream, ['provider', 'channel', 'p50_ms', 'p95_ms', 'p99_ms', 'failure_rate', 'monthly_cost_inr']);
+  await writeLine(perfStream, [
+    'provider',
+    'channel',
+    'p50_ms',
+    'p95_ms',
+    'p99_ms',
+    'failure_rate',
+    'monthly_cost_inr',
+  ]);
   await writeLine(perfStream, ['msg91_legacy', 'sms', 4500, 22000, 47000, 0.187, 1830000]);
   await writeLine(perfStream, ['smtp_legacy', 'email', 8000, 35000, 62000, 0.11, 140000]);
   await writeLine(perfStream, ['fcm_legacy', 'push', 2200, 14000, 29000, 0.24, 0]);
@@ -456,23 +529,21 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const modeArg = args.find((a) => a.startsWith('--mode='))?.split('=')[1] ?? 'full';
   const counts =
-    modeArg === 'sample'
-      ? SAMPLE_COUNTS
-      : modeArg === 'crisis'
-        ? CRISIS_COUNTS
-        : FULL_COUNTS;
+    modeArg === 'sample' ? SAMPLE_COUNTS : modeArg === 'crisis' ? CRISIS_COUNTS : FULL_COUNTS;
   const subDir = modeArg === 'sample' ? 'samples' : 'full';
   const outDir = path.resolve(process.cwd(), 'data/simulation', subDir);
 
   generateAllDatasets({ outDir, counts })
     .then((paths) => {
-      // eslint-disable-next-line no-console
-      console.log(`Generated ${modeArg} datasets in ${outDir}:`, paths);
+      process.stdout.write(
+        `Generated ${modeArg} datasets in ${outDir}: ${JSON.stringify(paths)}\n`,
+      );
       process.exit(0);
     })
     .catch((err) => {
-      // eslint-disable-next-line no-console
-      console.error('Dataset generation failed:', err);
+      process.stderr.write(
+        `Dataset generation failed: ${err instanceof Error ? err.message : String(err)}\n`,
+      );
       process.exit(1);
     });
 }

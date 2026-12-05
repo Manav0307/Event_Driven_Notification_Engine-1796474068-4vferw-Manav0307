@@ -20,6 +20,7 @@ import { QuietHoursService } from '../../compliance/quiet-hours/quietHoursServic
 import { NotificationStateMachine } from '../state-machine/stateMachine';
 import { QueuePublisher } from '../routing/rabbitmqPublisher';
 import { BackpressureController, SystemLoadMetrics } from './backpressure';
+import { DigestAggregatorService } from './digestAggregator';
 import { EventQualificationService } from './qualificationService';
 import { decryptPii } from '../../utils/crypto';
 import { ConflictError, NotFoundError } from '../../utils/errors';
@@ -54,6 +55,7 @@ export class NotificationPipelineEngine {
   private readonly stateMachine: NotificationStateMachine;
   private readonly budgetService: NotificationBudgetService;
   private readonly qualificationService: EventQualificationService;
+  private readonly digestAggregator: DigestAggregatorService;
 
   constructor(
     private readonly db: Knex,
@@ -70,10 +72,12 @@ export class NotificationPipelineEngine {
       budgetService?: NotificationBudgetService;
       backpressureController?: BackpressureController;
       qualificationService?: EventQualificationService;
+      digestAggregator?: DigestAggregatorService;
     },
   ) {
     this.stateMachine = new NotificationStateMachine(db);
     this.budgetService = options?.budgetService ?? new NotificationBudgetService(redis);
+    this.digestAggregator = options?.digestAggregator ?? new DigestAggregatorService(redis);
     this.qualificationService =
       options?.qualificationService ??
       new EventQualificationService(
@@ -87,6 +91,10 @@ export class NotificationPipelineEngine {
 
   public getQualificationService(): EventQualificationService {
     return this.qualificationService;
+  }
+
+  public getDigestAggregator(): DigestAggregatorService {
+    return this.digestAggregator;
   }
 
   public getBudgetService(): NotificationBudgetService {
@@ -309,6 +317,15 @@ export class NotificationPipelineEngine {
           },
         });
 
+        if (qualification.targetStatus === 'CAPPED' || qualification.targetStatus === 'QUIET') {
+          await this.digestAggregator.enqueue(params.user.id, {
+            notification_id: notificationId,
+            event_type: params.event.event_type,
+            reason: qualification.reason ?? qualification.decision,
+            queued_at: new Date().toISOString(),
+          });
+        }
+
         log.info(
           {
             notificationId,
@@ -390,7 +407,10 @@ export class NotificationPipelineEngine {
         });
       }
 
-      log.info({ notificationId, channel, event_type: params.event.event_type }, 'Notification queued');
+      log.info(
+        { notificationId, channel, event_type: params.event.event_type },
+        'Notification queued',
+      );
       outcomes.push({
         notification_id: notificationId,
         channel,

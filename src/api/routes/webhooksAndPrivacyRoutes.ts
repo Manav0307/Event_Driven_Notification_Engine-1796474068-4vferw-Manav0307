@@ -49,7 +49,9 @@ export function registerWebhooksAndPrivacyRoutes(
           parsed.error.issues.map((i) => ({ field: i.path.join('.'), error: i.message })),
         );
       }
-      return reply.status(200).send(authService.issueTokenPair(parsed.data.subject, parsed.data.role));
+      return reply
+        .status(200)
+        .send(authService.issueTokenPair(parsed.data.subject, parsed.data.role));
     });
 
     app.post('/api/v1/auth/refresh', async (request, reply) => {
@@ -68,9 +70,7 @@ export function registerWebhooksAndPrivacyRoutes(
   if (deps.orchestrator) {
     const orchestrator = deps.orchestrator;
     const preHandler = [
-      ...(deps.rateLimiter
-        ? [rateLimitHook(deps.rateLimiter, RATE_LIMITS.WEBHOOK_CALLBACK)]
-        : []),
+      ...(deps.rateLimiter ? [rateLimitHook(deps.rateLimiter, RATE_LIMITS.WEBHOOK_CALLBACK)] : []),
       webhookSignatureHook(),
     ];
 
@@ -119,7 +119,9 @@ export function registerWebhooksAndPrivacyRoutes(
       '/api/v1/track/click/:notificationId',
       async (request, reply) => {
         await analytics.recordClick(request.params.notificationId);
-        return reply.status(200).send({ tracked: true, notification_id: request.params.notificationId });
+        return reply
+          .status(200)
+          .send({ tracked: true, notification_id: request.params.notificationId });
       },
     );
   }

@@ -112,9 +112,7 @@ export class TemplateEngine {
     const htmlSource = fs.existsSync(htmlPath)
       ? fs.readFileSync(htmlPath, 'utf8')
       : '<html><body><p>{{body_text}}</p></body></html>';
-    const txtSource = fs.existsSync(txtPath)
-      ? fs.readFileSync(txtPath, 'utf8')
-      : '{{body_text}}';
+    const txtSource = fs.existsSync(txtPath) ? fs.readFileSync(txtPath, 'utf8') : '{{body_text}}';
 
     this.emailHtmlTemplate = this.hbs.compile(htmlSource);
     this.emailTextTemplate = this.hbs.compile(txtSource, { noEscape: true });
@@ -128,15 +126,16 @@ export class TemplateEngine {
       formatDateValue(isoDate, typeof tz === 'string' ? tz : 'Asia/Kolkata'),
     );
     this.hbs.registerHelper('truncateSms', (text: unknown, maxLen: unknown) =>
-      truncateSmsText(
-        String(text ?? ''),
-        typeof maxLen === 'number' ? maxLen : MAX_SMS_CHARS,
-      ),
+      truncateSmsText(String(text ?? ''), typeof maxLen === 'number' ? maxLen : MAX_SMS_CHARS),
     );
     this.hbs.registerHelper('eq', (a: unknown, b: unknown) => a === b);
   }
 
-  private compileAndRender(templateStr: string, context: Record<string, unknown>, escapeHtml: boolean): string {
+  private compileAndRender(
+    templateStr: string,
+    context: Record<string, unknown>,
+    escapeHtml: boolean,
+  ): string {
     const compiled = this.hbs.compile(templateStr, { noEscape: !escapeHtml });
     return compiled(context, {
       allowProtoPropertiesByDefault: false,
@@ -192,7 +191,10 @@ export class TemplateEngine {
     eventType: EventCode;
     channel: NotificationChannel;
     payload: Record<string, unknown>;
-    user: Pick<DecryptedUserContext, 'external_user_id' | 'full_name' | 'preferred_language' | 'timezone'>;
+    user: Pick<
+      DecryptedUserContext,
+      'external_user_id' | 'full_name' | 'preferred_language' | 'timezone'
+    >;
     eventId: string;
   }): RenderedChannelPayload {
     const { eventType, channel, payload, user, eventId } = params;
@@ -234,11 +236,12 @@ export class TemplateEngine {
           app_name: appName,
           subject,
           body_text: bodyText,
-          action_url: typeof ctx.submission_link === 'string' && ctx.submission_link
-            ? ctx.submission_link
-            : typeof ctx.download_link === 'string' && ctx.download_link
-              ? ctx.download_link
-              : undefined,
+          action_url:
+            typeof ctx.submission_link === 'string' && ctx.submission_link
+              ? ctx.submission_link
+              : typeof ctx.download_link === 'string' && ctx.download_link
+                ? ctx.download_link
+                : undefined,
         },
         {
           allowProtoPropertiesByDefault: false,
@@ -295,8 +298,16 @@ export class TemplateEngine {
     }
 
     // in_app or webhook
-    const title = this.compileAndRender(copy.in_app_title ?? copy.push_title ?? eventType, ctx, false);
-    const body = this.compileAndRender(copy.in_app_body ?? copy.push_body ?? `${eventType}`, ctx, false);
+    const title = this.compileAndRender(
+      copy.in_app_title ?? copy.push_title ?? eventType,
+      ctx,
+      false,
+    );
+    const body = this.compileAndRender(
+      copy.in_app_body ?? copy.push_body ?? `${eventType}`,
+      ctx,
+      false,
+    );
     return {
       channel,
       template_id: def.template_id,

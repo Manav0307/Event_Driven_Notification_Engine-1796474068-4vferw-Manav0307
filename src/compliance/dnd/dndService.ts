@@ -13,7 +13,12 @@ export interface DndCheckResult {
   classification: DndClassification;
   dnd_checked: boolean;
   dnd_check_timestamp: string;
-  dnd_result: 'NOT_REGISTERED' | 'DND_REGISTERED_BLOCKED' | 'DND_EXEMPT_TRANSACTIONAL' | 'CATEGORY_1_OPTED_IN' | 'NO_WHATSAPP_CONSENT';
+  dnd_result:
+    | 'NOT_REGISTERED'
+    | 'DND_REGISTERED_BLOCKED'
+    | 'DND_EXEMPT_TRANSACTIONAL'
+    | 'CATEGORY_1_OPTED_IN'
+    | 'NO_WHATSAPP_CONSENT';
   reason?: string;
 }
 

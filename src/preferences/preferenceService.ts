@@ -9,6 +9,7 @@ import type {
 import {
   EventCategory,
   EventCode,
+  getAllEventDefinitions,
   getEventDefinition,
   getRegulatoryOverridesByCategory,
 } from '../events/taxonomy';
@@ -66,7 +67,10 @@ export interface UpdatePreferenceResponse {
 
 const LAYER1_SYSTEM_DEFAULTS: Record<
   EventCategory,
-  { channels: Record<'sms' | 'email' | 'push' | 'whatsapp' | 'in_app', boolean>; digest_mode: DigestMode }
+  {
+    channels: Record<'sms' | 'email' | 'push' | 'whatsapp' | 'in_app', boolean>;
+    digest_mode: DigestMode;
+  }
 > = {
   TXNX: {
     channels: { sms: true, email: true, push: true, whatsapp: false, in_app: true },
@@ -120,6 +124,7 @@ export function applySegmentOverrides(
 
 export class PreferenceService {
   private readonly cacheTtlSeconds = 3600;
+  private readonly inMemoryChangeCounts = new Map<string, Record<string, number>>();
 
   constructor(
     private readonly db: Knex,
@@ -188,9 +193,7 @@ export class PreferenceService {
         user.segment,
       );
 
-      const catRows = refreshedRows.filter(
-        (r) => r.event_category === cat && r.event_type === '*',
-      );
+      const catRows = refreshedRows.filter((r) => r.event_category === cat && r.event_type === '*');
       if (catRows.length > 0) {
         for (const r of catRows) {
           if (
@@ -287,14 +290,25 @@ export class PreferenceService {
     const regOverrides = getRegulatoryOverridesByCategory().filter(
       (r) => r.category === input.category,
     );
+    const categoryEvents = getAllEventDefinitions().filter((e) => e.category === input.category);
+
     for (const ch of USER_CONFIGURABLE_CHANNELS) {
       if (!input.channels[ch]) {
-        const affected = regOverrides.filter((r) => r.channels.includes(ch));
-        if (affected.length > 0) {
-          const codes = affected.map((a) => a.event_type).join(', ');
+        const affectedReg = regOverrides.filter((r) => r.channels.includes(ch));
+        if (affectedReg.length > 0) {
+          const codes = affectedReg.map((a) => a.event_type).join(', ');
           warnings.push(
             `${ch.toUpperCase()} disabled for ${input.category} — regulatory notifications (${codes}) in this category will still be delivered via mandatory channels.`,
           );
+        } else {
+          const optionalCodes = categoryEvents
+            .filter((e) => !e.is_regulatory_mandate && e.channels.includes(ch))
+            .map((e) => e.code);
+          if (optionalCodes.length > 0) {
+            warnings.push(
+              `${ch.toUpperCase()} disabled for ${input.category} — you will not receive ${optionalCodes.join(', ')} via ${ch}. Regulatory notifications in this category will still be delivered via mandatory channels.`,
+            );
+          }
         }
       }
     }
@@ -315,13 +329,17 @@ export class PreferenceService {
       .onConflict(['user_id', 'event_category', 'event_type', 'channel'])
       .merge(['enabled', 'digest_mode', 'updated_at']);
 
+    const memCat = this.inMemoryChangeCounts.get(input.category) ?? {};
+    for (const ch of USER_CONFIGURABLE_CHANNELS) {
+      const field = `${ch}:${input.channels[ch] ? 'enabled' : 'disabled'}`;
+      memCat[field] = (memCat[field] ?? 0) + 1;
+    }
+    this.inMemoryChangeCounts.set(input.category, memCat);
+
     let cacheInvalidated = false;
     if (this.redis) {
       try {
-        await this.redis.del(
-          this.cacheKey(user.external_user_id),
-          this.cacheKey(user.id),
-        );
+        await this.redis.del(this.cacheKey(user.external_user_id), this.cacheKey(user.id));
         // Track preference change analytics
         for (const ch of USER_CONFIGURABLE_CHANNELS) {
           await this.redis.hincrby(
@@ -387,6 +405,52 @@ export class PreferenceService {
       channels: Array.from(selected),
       digest_mode: def.is_regulatory_mandate ? 'immediate' : (catPref?.digest_mode ?? 'immediate'),
       regulatory_override_applied: regulatoryOverrideApplied,
+    };
+  }
+
+  /**
+   * Returns aggregated preference-change counters by category & channel action (Day 5 Analytics).
+   */
+  public async getPreferenceChangeAnalytics(): Promise<{
+    by_category: Record<string, Record<string, number>>;
+    most_changed_category: string | null;
+  }> {
+    const categories: EventCategory[] = ['TXNX', 'RISK', 'SIPX', 'MKTX', 'REGX'];
+    const byCategory: Record<string, Record<string, number>> = {};
+
+    for (const cat of categories) {
+      let counts: Record<string, number> = { ...(this.inMemoryChangeCounts.get(cat) ?? {}) };
+      if (this.redis) {
+        try {
+          const redisCounts = await this.redis.hgetall(`analytics:pref_changes:${cat}`);
+          if (redisCounts && Object.keys(redisCounts).length > 0) {
+            counts = {};
+            for (const [k, v] of Object.entries(redisCounts)) {
+              counts[k] = Number(v) || 0;
+            }
+          }
+        } catch {
+          // Fallback to in-memory counts
+        }
+      }
+      if (Object.keys(counts).length > 0) {
+        byCategory[cat] = counts;
+      }
+    }
+
+    let topCategory: string | null = null;
+    let topTotal = 0;
+    for (const [cat, actions] of Object.entries(byCategory)) {
+      const total = Object.values(actions).reduce((s, n) => s + n, 0);
+      if (total > topTotal) {
+        topTotal = total;
+        topCategory = cat;
+      }
+    }
+
+    return {
+      by_category: byCategory,
+      most_changed_category: topCategory,
     };
   }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0] - Part D (Coverage Gate, API/Postman Docs, Observability & Repo Transfer Readiness)
+- Added structured Pino request/response logging hooks (`onRequest`/`onResponse`) in `src/api/app.ts` and drain-aware graceful shutdown (`/health/ready` returns `503` `draining`) in `src/index.ts`.
+- Added `PreferenceService.getPreferenceChangeAnalytics()` (`GET /api/v1/analytics/preferences`) and event-sourced `AnalyticsService.getEventSourcedStateMetrics()` (`GET /api/v1/analytics/state-log`); replaced stray `console.log` in `datasetGenerator.ts`.
+- Expanded test suite (`tests/unit/partDCoverageAndEdgeCases.test.ts` including mid-delivery preference-change edge case) and enforced Jest `coverageThreshold` (`>= 80%` statements, lines, functions).
+- Updated `docs/api-specification.yaml` with Zetheta Wealth branding, request/response schemas & examples, and created `docs/postman_collection.json`.
+- Added `.dockerignore`, hardened `.github/workflows/ci.yml` (`format:check`, `npm audit`, secret scan), and expanded `ARCHITECTURE.md`, `DEPLOYMENT.md`, and `README.md`.
+
 ## [2.4.0] - Part C Phase 2 (Two-Phase Qualification, Notification Budget, Suppressed Ledger & Anti-Pattern Audit)
 - Decoupled Phase 1 Qualification (`EventQualificationService`) from Phase 2 Delivery inside `NotificationPipelineEngine.processCreatedNotifications()`, skipping heavy template rendering and RabbitMQ allocation for suppressed notifications (`CREATED -> DND | CAPPED | QUIET`).
 - Implemented Slack-style `NotificationBudgetService` (`DAILY_NOTIFICATION_BUDGET=15` units/user/day; `CRITICAL=0` / regulatory `0`, `HIGH=3`, `MEDIUM=2`, `LOW=1`) converting over-budget `MEDIUM` and `LOW` notifications into queued digests instead of dropping them.
@@ -36,3 +43,10 @@
 - Scaffolded strict TypeScript + Fastify + Docker Compose + GitHub Actions CI + `.zetheta-project.json`.
 - Built partitioned PostgreSQL 15 schema, indexes, and 1,000-user seed script.
 - Implemented 25 financial event definitions, strict Zod validators, Kafka ingestion, Redis deduplication, 5-locale Handlebars template engine, 4-layer preferences, TRAI DND compliance, Redis Lua frequency capping, and quiet hours.
+
+---
+
+## AI-Accelerated Development Notes (Section E4)
+In accordance with Section E4 guidelines, AI assistance was used selectively to accelerate boilerplate and scaffolding while maintaining strict human architecture review and testing verification:
+- **Boilerplate & Config Acceleration:** Initial Zod payload validator schemas (all 25 financial event types), 5-locale translation scaffolding (`en`, `hi`, `mr`, `ta`, `te`), Docker Compose / GitHub Actions CI templates, OpenAPI/Postman specs, and consolidated HTML reporting structure.
+- **Human Review & Architecture Fixes Applied:** Caught and resolved all 5 specification defects in Section A13 (`PRIMARY KEY (id, created_at)` on monthly partitioned tables, composite DLQ FK, non-expression `user_preferences` PK, SEBI regulatory frequency-cap bypasses, and `2^(attempt - 1)` retry exponential timing), verified Appendix A API schema parity (`digest_mode` enums and preference warnings), implemented `DigestAggregatorService` (`3+` capped push batching), audited OWASP prototype/XSS sanitization, and verified every module via `19` Jest suites (`150+` tests, `> 85%` coverage).

@@ -3,6 +3,7 @@ import type { AbTestingService } from '../../analytics/abTestingService';
 import type { AnalyticsService } from '../../analytics/analyticsService';
 import type { BusinessImpactService } from '../../analytics/businessImpactService';
 import type { EventDeduplicator } from '../../events/deduplication';
+import type { PreferenceService } from '../../preferences/preferenceService';
 import { AuthService, requireAuth } from '../middleware/authMiddleware';
 import { RATE_LIMITS, rateLimitHook, SlidingWindowRateLimiter } from '../middleware/rateLimiter';
 
@@ -14,6 +15,7 @@ export function registerAnalyticsRoutes(
   deduplicator?: EventDeduplicator,
   abTestingService?: AbTestingService,
   businessImpactService?: BusinessImpactService,
+  preferenceService?: PreferenceService,
 ): void {
   const preHandler = [
     ...(authService ? [requireAuth(authService, ['ADMIN', 'OPERATOR'])] : []),
@@ -72,6 +74,22 @@ export function registerAnalyticsRoutes(
       return reply.status(200).send(data);
     },
   );
+
+  app.get<{ Querystring: { period?: string } }>(
+    '/api/v1/analytics/state-log',
+    { preHandler },
+    async (request, reply) => {
+      const data = await analytics.getEventSourcedStateMetrics(request.query.period);
+      return reply.status(200).send(data);
+    },
+  );
+
+  if (preferenceService) {
+    app.get('/api/v1/analytics/preferences', { preHandler }, async (_request, reply) => {
+      const data = await preferenceService.getPreferenceChangeAnalytics();
+      return reply.status(200).send(data);
+    });
+  }
 
   if (deduplicator) {
     app.get('/api/v1/analytics/dedup-incidents', { preHandler }, async (_request, reply) => {

@@ -151,11 +151,17 @@ async function bootstrap(): Promise<void> {
     onMessage: async ({ message }) => handleKafkaMessage(message.value),
   });
 
+  let shuttingDown = false;
+  let inFlightRetries = 0;
+
   // Poll Redis retry schedule every 2 seconds for due retries
   const retryInterval = setInterval(() => {
+    if (shuttingDown) return;
     void (async () => {
+      inFlightRetries++;
       const due = await retryAndDlq.popDueRetries(25);
       for (const item of due) {
+        if (shuttingDown) break;
         const record = await db<NotificationRecord>('notifications')
           .where({ id: item.notification_id, created_at: new Date(item.created_at) })
           .first();
@@ -164,7 +170,11 @@ async function bootstrap(): Promise<void> {
           await orchestrator.deliverNotification(record, user);
         }
       }
-    })().catch((err) => logger.warn({ err }, 'Retry scheduler tick failed'));
+    })()
+      .catch((err) => logger.warn({ err }, 'Retry scheduler tick failed'))
+      .finally(() => {
+        inFlightRetries = Math.max(0, inFlightRetries - 1);
+      });
   }, 2000);
 
   const app = await buildApp({
@@ -184,6 +194,7 @@ async function bootstrap(): Promise<void> {
     circuitBreakers,
     authService,
     rateLimiter,
+    isShuttingDown: () => shuttingDown,
     healthProbes: {
       checkDatabase: async () => {
         try {
@@ -227,9 +238,14 @@ async function bootstrap(): Promise<void> {
   );
 
   const shutdown = async (signal: string): Promise<void> => {
-    logger.info({ signal }, 'Graceful shutdown initiated');
+    logger.info({ signal }, 'Graceful shutdown initiated — draining queues and connections');
+    shuttingDown = true;
     clearInterval(retryInterval);
     clearInterval(metricsStreamTimer);
+    const drainDeadline = Date.now() + 5000;
+    while (inFlightRetries > 0 && Date.now() < drainDeadline) {
+      await new Promise((r) => setTimeout(r, 50));
+    }
     io.close();
     await app.close();
     await kafkaBus.disconnect();

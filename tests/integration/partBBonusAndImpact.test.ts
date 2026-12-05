@@ -1,6 +1,9 @@
 import path from 'path';
 import type { Knex } from 'knex';
-import { AbTestingService, evaluateTwoProportionSignificance } from '../../src/analytics/abTestingService';
+import {
+  AbTestingService,
+  evaluateTwoProportionSignificance,
+} from '../../src/analytics/abTestingService';
 import { AnalyticsService } from '../../src/analytics/analyticsService';
 import { BusinessImpactService } from '../../src/analytics/businessImpactService';
 import { buildApp } from '../../src/api/app';

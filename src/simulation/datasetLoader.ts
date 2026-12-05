@@ -129,8 +129,7 @@ export async function loadUserProfilesIntoDb(
       if (!userId || !phone || !email) return;
 
       const phoneHash = hashPiiForLookup(phone);
-      const segment =
-        accountType === 'HNI' || accountType === 'premium' ? 'premium' : 'retail';
+      const segment = accountType === 'HNI' || accountType === 'premium' ? 'premium' : 'retail';
 
       batchUsers.push({
         id: uuidv4(),
@@ -176,8 +175,16 @@ export async function parseEventsFromCsv(
   await streamCsvRows(
     csvPath,
     (cols) => {
-      const [eventId, eventType, userId, timestamp, priorityStr, sourceSystem, payloadJson, channelPref] =
-        cols;
+      const [
+        eventId,
+        eventType,
+        userId,
+        timestamp,
+        priorityStr,
+        sourceSystem,
+        payloadJson,
+        channelPref,
+      ] = cols;
       if (!eventId || !eventType || !userId || !timestamp || !payloadJson) return;
       const payload = JSON.parse(payloadJson) as Record<string, unknown>;
       validateIngestEvent(

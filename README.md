@@ -17,6 +17,13 @@ Enterprise-scale, event-driven financial notification backend built with **Node.
 - **Part B — Phase 2 (Complete):** Operational resilience failure-injection suite (DB pool exhaustion, Redis unavailability, Kafka broker disconnect, SMS 500s), Business Impact KPI analyzer, all 4 Bonus Challenges (A/B z-test significance, Preview API, Send-Time Optimisation, WebSocket Metrics Dashboard at `/dashboard`), OWASP tests, and [Part_B_Scorecard.md](docs/Part_B_Scorecard.md).
 - **Part C — Phase 1 (Complete):** Paytm Money WhatsApp Tier 2 (`10,000/day`, `80 msg/s`) & quality guard with SMS/Push fallback, Robinhood `LOW`-first `BackpressureController` + manual call escalation, Groww Redis `UserFeatureStore` + 3-archetype `MKTX-004` simulation, and Zerodha 150K peak order burst + `k6-zerodha-150k.js` load test tracking throughput, P95/P99, queue depth, lag, retries, and DLQ.
 - **Part C — Phase 2 (Complete):** Slack two-phase `EventQualificationService` (skipping rendering & queue work for suppressed notifications), daily `NotificationBudgetService` (`15` units/user/day; `CRITICAL=0, HIGH=3, MEDIUM=2, LOW=1` with automatic `MEDIUM`/`LOW` digest conversion), `GET /api/v1/analytics/suppressed` ledger, `TemplateRegistry` approval governance, `ComplianceAuditService.checkForViolationsAndSelfReport()`, [fintech-comparative-analysis.md](docs/case-studies/fintech-comparative-analysis.md), and the 8 Anti-Pattern verification suite.
+- **Part D (Complete):** `> 80%` Jest coverage gate, request/response Pino logging hooks & drain-aware shutdown, OpenAPI schemas/examples + [Postman collection](docs/postman_collection.json), `.dockerignore`, CI security/secret scanning, and complete [ARCHITECTURE.md](ARCHITECTURE.md) & [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Architecture & API Documentation
+- **Architecture Diagrams (C4, ER & Sequence):** [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/architecture.md](docs/architecture.md)
+- **Interactive Swagger UI:** `http://localhost:3000/api-docs` ([docs/api-specification.yaml](docs/api-specification.yaml))
+- **Postman Collection:** [docs/postman_collection.json](docs/postman_collection.json)
+- **Production Deployment Guide:** [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ---
 
@@ -66,9 +73,10 @@ npm run dev
 ## Verification Commands
 
 ```bash
+npm run format:check
 npm run typecheck
 npm run lint
-npm test
+npm run test:coverage
 npm run build
 ```
 

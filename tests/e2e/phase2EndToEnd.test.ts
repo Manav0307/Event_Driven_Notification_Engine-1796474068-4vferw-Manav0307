@@ -81,7 +81,11 @@ function createPhase2MockDb() {
           const andOk = andFilters.every((f) => matches(row, f));
           const orOk = orFilters.length === 0 || orFilters.some((f) => matches(row, f));
           const rangeOk = rangePredicates.every((p) => p(row));
-          return (andFilters.length > 0 ? andOk : true) && (orFilters.length > 0 ? orOk : true) && rangeOk;
+          return (
+            (andFilters.length > 0 ? andOk : true) &&
+            (orFilters.length > 0 ? orOk : true) &&
+            rangeOk
+          );
         });
 
       return {
@@ -158,8 +162,9 @@ function createPhase2MockDb() {
   };
 
   const db = ((table: string) => makeTable(table)) as unknown as Knex;
-  (db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }).transaction =
-    async (fn) => fn(db);
+  (
+    db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }
+  ).transaction = async (fn) => fn(db);
 
   return { db, users, notifications, dlq, externalUserId };
 }
@@ -344,7 +349,9 @@ describe('Phase 2 End-to-End Flow: Failover, DLR Webhook, DLQ RBAC, Analytics & 
 
     // 2. Deliver queued SMS -> MSG91 fails -> automatic failover to Twilio
     const userCtx = await pipeline.resolveUserContext(externalUserId);
-    const smsNotif = notifications.find((n) => n.channel === 'sms') as unknown as NotificationRecord;
+    const smsNotif = notifications.find(
+      (n) => n.channel === 'sms',
+    ) as unknown as NotificationRecord;
     const deliverRes = await orchestrator.deliverNotification(smsNotif, userCtx);
     expect(deliverRes.status).toBe('SENT');
     expect(deliverRes.provider).toBe('twilio');
@@ -367,7 +374,9 @@ describe('Phase 2 End-to-End Flow: Failover, DLR Webhook, DLQ RBAC, Analytics & 
     expect(dlrRes.json().updated).toBe(true);
 
     // 5. Force a permanent failure to DLQ, verify OPERATOR can read but cannot retry (403), ADMIN can retry
-    const emailNotif = notifications.find((n) => n.channel === 'push') as unknown as NotificationRecord;
+    const emailNotif = notifications.find(
+      (n) => n.channel === 'push',
+    ) as unknown as NotificationRecord;
     await retryAndDlq.moveToDlq({
       notification: emailNotif,
       provider: 'fcm',
@@ -427,7 +436,9 @@ describe('Phase 2 End-to-End Flow: Failover, DLR Webhook, DLQ RBAC, Analytics & 
     });
     expect(eraseRes.statusCode).toBe(200);
     expect(users[0]!.full_name).toBe('ANONYMISED_USER');
-    expect((notifications[0]!.personalisation_data as Record<string, unknown>).anonymised).toBe(true);
+    expect((notifications[0]!.personalisation_data as Record<string, unknown>).anonymised).toBe(
+      true,
+    );
 
     await app.close();
   });

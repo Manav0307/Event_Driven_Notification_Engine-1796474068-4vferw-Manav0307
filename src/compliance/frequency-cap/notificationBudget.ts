@@ -167,7 +167,10 @@ export class NotificationBudgetService {
         await this.redis.expire(spentKey, 86400);
         return nextVal;
       } catch (err) {
-        logger.warn({ err }, 'Redis increment failed for notification budget; using memory fallback');
+        logger.warn(
+          { err },
+          'Redis increment failed for notification budget; using memory fallback',
+        );
       }
     }
     const next = (this.fallbackSpent.get(spentKey) ?? 0) + cost;

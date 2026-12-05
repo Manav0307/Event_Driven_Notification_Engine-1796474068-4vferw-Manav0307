@@ -34,10 +34,22 @@ describe('Part C Phase 1: Paytm Money WhatsApp Tier, Robinhood Backpressure, Gro
     const rateMgr = new WhatsAppTierManager(null);
     const now = 1_700_000_000_000;
 
-    expect((await rateMgr.checkAndConsume({ userId: 'u1', templateName: 't1', nowMs: now })).allowed).toBe(true);
-    expect((await rateMgr.checkAndConsume({ userId: 'u2', templateName: 't1', nowMs: now + 10 })).allowed).toBe(true);
-    expect((await rateMgr.checkAndConsume({ userId: 'u3', templateName: 't1', nowMs: now + 20 })).allowed).toBe(true);
-    const fourth = await rateMgr.checkAndConsume({ userId: 'u4', templateName: 't1', nowMs: now + 30 });
+    expect(
+      (await rateMgr.checkAndConsume({ userId: 'u1', templateName: 't1', nowMs: now })).allowed,
+    ).toBe(true);
+    expect(
+      (await rateMgr.checkAndConsume({ userId: 'u2', templateName: 't1', nowMs: now + 10 }))
+        .allowed,
+    ).toBe(true);
+    expect(
+      (await rateMgr.checkAndConsume({ userId: 'u3', templateName: 't1', nowMs: now + 20 }))
+        .allowed,
+    ).toBe(true);
+    const fourth = await rateMgr.checkAndConsume({
+      userId: 'u4',
+      templateName: 't1',
+      nowMs: now + 30,
+    });
     expect(fourth.allowed).toBe(false);
     expect(fourth.reason).toBe('RATE_LIMIT_80_PER_SEC');
 
@@ -62,9 +74,9 @@ describe('Part C Phase 1: Paytm Money WhatsApp Tier, Robinhood Backpressure, Gro
     expect(bp.evaluate({ priority: 5, isRegulatoryMandate: false, metrics: elevated }).action).toBe(
       'SHED_TO_DIGEST',
     );
-    expect(bp.evaluate({ priority: 3, isRegulatoryMandate: false, metrics: elevated }).allowed).toBe(
-      true,
-    );
+    expect(
+      bp.evaluate({ priority: 3, isRegulatoryMandate: false, metrics: elevated }).allowed,
+    ).toBe(true);
 
     expect(
       bp.evaluate({ priority: 3, isRegulatoryMandate: false, metrics: criticalOverload }).action,
@@ -84,7 +96,11 @@ describe('Part C Phase 1: Paytm Money WhatsApp Tier, Robinhood Backpressure, Gro
     expect(hydrated).toBe(50);
 
     // Incremental feedback loop
-    const updated = await store.recordUserAction('usr_a1b2c3d4-e5f6-7890-abcd-ef1234567890', 'push', 'click');
+    const updated = await store.recordUserAction(
+      'usr_a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+      'push',
+      'click',
+    );
     expect(updated.channel_engagement.push).toBeGreaterThan(0.4);
 
     const outcomes = await runGrowwArchetypeSimulation(store);

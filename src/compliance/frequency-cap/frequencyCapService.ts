@@ -187,9 +187,7 @@ export class FrequencyCapService {
 
         return {
           allowed,
-          capped_by: allowed
-            ? undefined
-            : (reason as FrequencyCapResult['capped_by']),
+          capped_by: allowed ? undefined : (reason as FrequencyCapResult['capped_by']),
           suggest_weekly_digest: weekCount / 7 > this.config.weeklyDigestDailyThreshold,
           bypassed_reason:
             bypassGlobal === 1 ? (isCritical ? 'CRITICAL_EVENT' : 'REGULATORY_MANDATE') : undefined,

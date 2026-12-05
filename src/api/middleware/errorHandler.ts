@@ -24,7 +24,10 @@ export function globalErrorHandler(
   }
 
   if (isPoolExhaustedError(error)) {
-    logger.warn({ err: error.message, request_id: requestId }, 'PostgreSQL pool exhausted; shedding load gracefully');
+    logger.warn(
+      { err: error.message, request_id: requestId },
+      'PostgreSQL pool exhausted; shedding load gracefully',
+    );
     reply.header('Retry-After', '5').status(503).send({
       error: 'DATABASE_POOL_EXHAUSTED',
       message: 'Service temporarily overloaded; please retry shortly',

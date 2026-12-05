@@ -30,8 +30,9 @@ function createMinimalMockDb(notifications: Array<Record<string, unknown>>) {
       insert: async () => [1],
     };
   }) as unknown as Knex;
-  (db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }).transaction =
-    async (fn) => fn(db);
+  (
+    db as unknown as { transaction: (fn: (trx: Knex) => Promise<void>) => Promise<void> }
+  ).transaction = async (fn) => fn(db);
   return db;
 }
 
@@ -70,8 +71,18 @@ describe('Part C Phase 1 Integration: WhatsApp Throttle Fallback & Margin Call H
         latencyMs: 4,
         mode: 'mock',
       }),
-      getStatus: async (id) => ({ externalId: id, status: 'DELIVERED', updatedAt: new Date().toISOString() }),
-      getQuota: async () => ({ provider: 'fcm', remaining: 1000, limit: 1000, rateLimitPerSec: 1000, resetsAt: new Date().toISOString() }),
+      getStatus: async (id) => ({
+        externalId: id,
+        status: 'DELIVERED',
+        updatedAt: new Date().toISOString(),
+      }),
+      getQuota: async () => ({
+        provider: 'fcm',
+        remaining: 1000,
+        limit: 1000,
+        rateLimitPerSec: 1000,
+        resetsAt: new Date().toISOString(),
+      }),
     };
 
     const createdAt = new Date();
@@ -132,8 +143,18 @@ describe('Part C Phase 1 Integration: WhatsApp Throttle Fallback & Margin Call H
       send: async () => {
         throw new TransientError('FCM down');
       },
-      getStatus: async (id) => ({ externalId: id, status: 'FAILED', updatedAt: new Date().toISOString() }),
-      getQuota: async () => ({ provider: 'fcm', remaining: 0, limit: 1000, rateLimitPerSec: 100, resetsAt: new Date().toISOString() }),
+      getStatus: async (id) => ({
+        externalId: id,
+        status: 'FAILED',
+        updatedAt: new Date().toISOString(),
+      }),
+      getQuota: async () => ({
+        provider: 'fcm',
+        remaining: 0,
+        limit: 1000,
+        rateLimitPerSec: 100,
+        resetsAt: new Date().toISOString(),
+      }),
     };
 
     const createdAt = new Date();

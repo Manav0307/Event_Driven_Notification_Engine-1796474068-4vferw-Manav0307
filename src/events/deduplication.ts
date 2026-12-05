@@ -80,9 +80,7 @@ export class EventDeduplicator {
 
   public generateStormIncidentReport(): DeduplicationMetricsSnapshot {
     const dedupRate =
-      this.localReceived > 0
-        ? Number((this.localDeduplicated / this.localReceived).toFixed(4))
-        : 0;
+      this.localReceived > 0 ? Number((this.localDeduplicated / this.localReceived).toFixed(4)) : 0;
     const topPatterns = Array.from(this.localPatterns.entries())
       .map(([pattern, duplicates]) => ({ pattern, duplicates }))
       .sort((a, b) => b.duplicates - a.duplicates)

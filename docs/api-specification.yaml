@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: WealthBridge Event-Driven Notification Engine API
-  version: 2.0.0
-  description: Multi-channel financial notification engine (BE-6B)
+  title: Zetheta Wealth Event-Driven Notification Engine API
+  version: 2.5.0
+  description: Multi-channel financial notification engine (BE-6B) with two-phase qualification, TRAI DND compliance, Redis budget/frequency caps, hybrid providers, and CQRS analytics.
 servers:
   - url: http://localhost:3000
     description: Local Development Server
@@ -12,6 +12,83 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+  schemas:
+    EventIngestRequest:
+      type: object
+      required: [event_type, event_id, timestamp, source_system, user_id, payload]
+      properties:
+        event_type:
+          type: string
+          example: RISK-001
+        event_id:
+          type: string
+          example: EVT-2026-0001
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-12-05T07:00:00.000Z"
+        source_system:
+          type: string
+          example: margin-engine
+        user_id:
+          type: string
+          example: usr_seed_0001
+        priority:
+          type: integer
+          enum: [1, 2, 3, 5]
+          example: 1
+        idempotency_key:
+          type: string
+          example: risk-001-evt-2026-0001
+        payload:
+          type: object
+          additionalProperties: true
+          example:
+            shortfall_amount: 45000
+            margin_account: FO-99812
+            deadline: "2027-01-15T10:00:00.000Z"
+    EventIngestAccepted:
+      type: object
+      properties:
+        notification_id:
+          type: string
+          example: ntf_a1b2c3d4-0000-4000-8000-000000000001
+        event_id:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          example: CREATED
+        channels_targeted:
+          type: array
+          items:
+            type: string
+          example: ["sms", "push", "in_app"]
+        estimated_delivery_ms:
+          type: integer
+          example: 3000
+    UpdatePreferencesRequest:
+      type: object
+      required: [category, channels, digest_mode]
+      properties:
+        category:
+          type: string
+          enum: [TXNX, RISK, SIPX, MKTX, REGX]
+          example: MKTX
+        channels:
+          type: object
+          properties:
+            sms: { type: boolean, example: false }
+            email: { type: boolean, example: true }
+            push: { type: boolean, example: true }
+            whatsapp: { type: boolean, example: false }
+            in_app: { type: boolean, example: true }
+        digest_mode:
+          type: string
+          enum: [immediate, hourly, daily, none]
+          example: daily
 paths:
   /health:
     get:
@@ -29,12 +106,12 @@ paths:
           description: Alive
   /health/ready:
     get:
-      summary: Readiness probe
+      summary: Readiness probe (returns 503 during shutdown drain)
       responses:
         "200":
           description: Ready
         "503":
-          description: Not ready
+          description: Draining or not ready
   /metrics:
     get:
       summary: Prometheus metrics endpoint
@@ -44,12 +121,31 @@ paths:
   /api/v1/auth/token:
     post:
       summary: Issue JWT access (1h TTL) and refresh token pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject, role]
+              properties:
+                subject: { type: string, example: ops_admin }
+                role: { type: string, enum: [ADMIN, OPERATOR, SERVICE], example: ADMIN }
       responses:
         "200":
           description: Token pair issued
   /api/v1/auth/refresh:
     post:
       summary: Rotate single-use refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
       responses:
         "200":
           description: Rotated token pair
@@ -57,19 +153,29 @@ paths:
           description: Invalid or reused refresh token
   /api/v1/events:
     post:
-      summary: Ingest a financial notification event
+      summary: Ingest a financial notification event asynchronously
       security:
         - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventIngestRequest"
       responses:
         "202":
           description: Event accepted for notification processing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventIngestAccepted"
         "409":
           description: Duplicate event blocked by idempotency key
         "422":
           description: Validation failed
   /api/v1/users/{userId}/preferences:
     get:
-      summary: Get user notification preferences with regulatory overrides
+      summary: Get user notification preferences with 4-layer regulatory overrides
       parameters:
         - in: path
           name: userId
@@ -87,6 +193,12 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePreferencesRequest"
       responses:
         "200":
           description: Preferences updated and Redis cache invalidated
@@ -102,11 +214,36 @@ paths:
       responses:
         "200":
           description: Notification details
+  /api/v1/notifications/preview:
+    post:
+      summary: Preview rendered multi-channel notification without persisting or sending
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_type, user_id, payload]
+              properties:
+                event_type: { type: string, example: TXNX-001 }
+                user_id: { type: string, example: usr_seed_0001 }
+                locale: { type: string, enum: [en, hi, mr, ta, te], example: hi }
+                payload: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: Rendered previews per channel
   /api/v1/analytics/delivery-rates:
     get:
       summary: Get real-time and historical delivery rates, latency percentiles, and costs
       security:
         - bearerAuth: []
+      parameters:
+        - in: query
+          name: period
+          schema: { type: string, default: 7d }
+        - in: query
+          name: channel
+          schema: { type: string }
       responses:
         "200":
           description: Delivery rates report
@@ -142,6 +279,34 @@ paths:
       responses:
         "200":
           description: Per-language breakdown
+  /api/v1/analytics/suppressed:
+    get:
+      summary: Suppressed-notification ledger and hotspot analytics (ADMIN/OPERATOR)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: period
+          schema: { type: string, default: 7d }
+      responses:
+        "200":
+          description: Breakdown of suppressed notifications (CAPPED, QUIET, DND, BUDGET_DIGEST, LOAD_SHED) vs notified/delivered counts
+  /api/v1/analytics/state-log:
+    get:
+      summary: Event-sourced lifecycle metrics derived directly from notification_state_log
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: State transition counts and unique notification funnel
+  /api/v1/analytics/preferences:
+    get:
+      summary: Aggregated preference-change counts by category and channel
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Preference modification analytics
   /api/v1/analytics/dedup-incidents:
     get:
       summary: Get notification storm deduplication metrics and incident report
@@ -150,14 +315,6 @@ paths:
       responses:
         "200":
           description: Deduplication incident report
-  /api/v1/compliance/audit-report:
-    get:
-      summary: Generate 90-day TRAI DND & SEBI SLA compliance audit report (JSON or CSV)
-      security:
-        - bearerAuth: []
-      responses:
-        "200":
-          description: Audit report generated
   /api/v1/analytics/ab-tests:
     get:
       summary: Get template A/B test z-score & p-value statistical significance
@@ -174,12 +331,32 @@ paths:
       responses:
         "200":
           description: Business impact report
-  /api/v1/notifications/preview:
-    post:
-      summary: Preview rendered multi-channel notification without persisting or sending
+  /api/v1/compliance/audit-report:
+    get:
+      summary: Generate 90-day TRAI DND & SEBI SLA compliance audit report (JSON or CSV)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: days
+          schema: { type: integer, default: 90 }
+        - in: query
+          name: format
+          schema: { type: string, enum: [json, csv], default: json }
       responses:
         "200":
-          description: Rendered previews
+          description: Audit report generated
+  /api/v1/track/click/{notificationId}:
+    get:
+      summary: Record engagement click event for notification analytics
+      parameters:
+        - in: path
+          name: notificationId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Click tracked
   /dashboard:
     get:
       summary: Interactive real-time WebSocket metrics dashboard UI
@@ -203,8 +380,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
           description: Requeued
@@ -217,8 +393,7 @@ paths:
         - in: path
           name: id
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
           description: Discarded
@@ -229,8 +404,7 @@ paths:
         - in: path
           name: provider
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
           description: Receipt processed
@@ -245,22 +419,7 @@ paths:
         - in: path
           name: userId
           required: true
-          schema:
-            type: string
+          schema: { type: string }
       responses:
         "200":
           description: User PII and payloads anonymised
-  /api/v1/analytics/suppressed:
-    get:
-      summary: Suppressed-notification ledger and hotspot analytics (ADMIN/OPERATOR)
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: query
-          name: period
-          schema:
-            type: string
-            default: 7d
-      responses:
-        "200":
-          description: Breakdown of suppressed notifications (CAPPED, QUIET, DND, BUDGET_DIGEST, LOAD_SHED) vs notified/delivered counts

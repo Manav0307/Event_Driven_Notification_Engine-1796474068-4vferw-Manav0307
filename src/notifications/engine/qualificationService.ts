@@ -1,4 +1,8 @@
-import type { DecryptedUserContext, NotificationChannel, NotificationStatus } from '../../database/models/types';
+import type {
+  DecryptedUserContext,
+  NotificationChannel,
+  NotificationStatus,
+} from '../../database/models/types';
 import type { EventCode } from '../../events/taxonomy';
 import { getEventDefinition } from '../../events/taxonomy';
 import { DndComplianceService } from '../../compliance/dnd/dndService';
@@ -22,7 +26,11 @@ export interface QualificationResult {
   targetStatus: NotificationStatus;
   actor: string;
   notified_state: boolean;
-  delivery_state: 'READY_FOR_DELIVERY' | 'DEFERRED_DIGEST' | 'DEFERRED_QUIET' | 'SKIPPED_SUPPRESSED';
+  delivery_state:
+    | 'READY_FOR_DELIVERY'
+    | 'DEFERRED_DIGEST'
+    | 'DEFERRED_QUIET'
+    | 'SKIPPED_SUPPRESSED';
   digest_converted: boolean;
   reason?: string;
   complianceMetadata: Record<string, unknown>;

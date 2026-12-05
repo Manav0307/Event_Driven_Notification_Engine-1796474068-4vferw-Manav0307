@@ -108,7 +108,11 @@ export class RetryAndDlqService {
     errorCode?: string;
     failureType?: FailureClassification;
     actor?: string;
-  }): Promise<{ action: 'RETRYING' | 'DLQ'; nextRetryAt?: Date; classification: FailureClassification }> {
+  }): Promise<{
+    action: 'RETRYING' | 'DLQ';
+    nextRetryAt?: Date;
+    classification: FailureClassification;
+  }> {
     const { notification, provider, reason } = params;
     const classification = this.classifyFailure({
       errorCode: params.errorCode,
@@ -230,10 +234,15 @@ export class RetryAndDlqService {
     return dlqId;
   }
 
-  public async popDueRetries(limit = 50, nowMs = Date.now()): Promise<Array<{
-    notification_id: string;
-    created_at: string;
-  }>> {
+  public async popDueRetries(
+    limit = 50,
+    nowMs = Date.now(),
+  ): Promise<
+    Array<{
+      notification_id: string;
+      created_at: string;
+    }>
+  > {
     if (!this.redis) return [];
     const items = (await this.redis.eval(
       POP_DUE_RETRIES_LUA,
@@ -264,13 +273,19 @@ export class RetryAndDlqService {
     return query.orderBy('created_at', 'desc').limit(filters.limit ?? 50);
   }
 
-  public async retryDlqEntry(dlqId: string, actor: string): Promise<{ status: string; notification_id: string }> {
-    const entry = await this.db('dead_letter_queue').where({ id: dlqId }).first<{
-      id: string;
-      notification_id: string;
-      notification_created_at: Date;
-      resolved: boolean;
-    } | undefined>();
+  public async retryDlqEntry(
+    dlqId: string,
+    actor: string,
+  ): Promise<{ status: string; notification_id: string }> {
+    const entry = await this.db('dead_letter_queue').where({ id: dlqId }).first<
+      | {
+          id: string;
+          notification_id: string;
+          notification_created_at: Date;
+          resolved: boolean;
+        }
+      | undefined
+    >();
     if (!entry) {
       throw new NotFoundError(`DLQ entry not found: ${dlqId}`);
     }
@@ -298,11 +313,17 @@ export class RetryAndDlqService {
     return { status: 'requeued', notification_id: entry.notification_id };
   }
 
-  public async discardDlqEntry(dlqId: string, actor: string): Promise<{ status: string; dlq_id: string }> {
-    const entry = await this.db('dead_letter_queue').where({ id: dlqId }).first<{
-      id: string;
-      resolved: boolean;
-    } | undefined>();
+  public async discardDlqEntry(
+    dlqId: string,
+    actor: string,
+  ): Promise<{ status: string; dlq_id: string }> {
+    const entry = await this.db('dead_letter_queue').where({ id: dlqId }).first<
+      | {
+          id: string;
+          resolved: boolean;
+        }
+      | undefined
+    >();
     if (!entry) {
       throw new NotFoundError(`DLQ entry not found: ${dlqId}`);
     }

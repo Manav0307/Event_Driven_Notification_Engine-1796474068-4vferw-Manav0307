@@ -8,9 +8,7 @@ export function registerPreferencesRoutes(
   preferenceService: PreferenceService,
   rateLimiter?: SlidingWindowRateLimiter,
 ): void {
-  const getPreHandler = rateLimiter
-    ? [rateLimitHook(rateLimiter, RATE_LIMITS.STANDARD_API)]
-    : [];
+  const getPreHandler = rateLimiter ? [rateLimitHook(rateLimiter, RATE_LIMITS.STANDARD_API)] : [];
   const putPreHandler = rateLimiter
     ? [rateLimitHook(rateLimiter, RATE_LIMITS.PREFERENCE_UPDATE)]
     : [];

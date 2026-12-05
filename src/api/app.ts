@@ -17,6 +17,7 @@ import type { NotificationPipelineEngine } from '../notifications/engine/enrichm
 import { metricsService } from '../observability/metrics';
 import { DASHBOARD_HTML } from '../observability/metricsStream';
 import type { PreferenceService } from '../preferences/preferenceService';
+import { logger } from '../utils/logger';
 import { AuthService } from './middleware/authMiddleware';
 import { globalErrorHandler } from './middleware/errorHandler';
 import { SlidingWindowRateLimiter } from './middleware/rateLimiter';
@@ -45,6 +46,7 @@ export interface AppDependencies {
   circuitBreakers?: CircuitBreakerManager;
   authService?: AuthService;
   rateLimiter?: SlidingWindowRateLimiter;
+  isShuttingDown?: () => boolean;
   healthProbes?: {
     checkDatabase?: () => Promise<boolean>;
     checkRedis?: () => Promise<boolean>;
@@ -59,6 +61,29 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   app.setErrorHandler(globalErrorHandler);
+
+  // Day 12: Structured Pino request/response logging middleware
+  app.addHook('onRequest', async (request) => {
+    (request as unknown as { _startMs: number })._startMs = Date.now();
+    logger.debug(
+      { req_id: request.id, method: request.method, url: request.url },
+      'HTTP request received',
+    );
+  });
+
+  app.addHook('onResponse', async (request, reply) => {
+    const startMs = (request as unknown as { _startMs?: number })._startMs ?? Date.now();
+    logger.info(
+      {
+        req_id: request.id,
+        method: request.method,
+        url: request.url,
+        status_code: reply.statusCode,
+        latency_ms: Math.max(0, Date.now() - startMs),
+      },
+      'HTTP request completed',
+    );
+  });
 
   await app.register(swagger, {
     openapi: {
@@ -80,9 +105,14 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   app.get('/health/ready', async (_request, reply) => {
-    const dbOk = deps.healthProbes?.checkDatabase
-      ? await deps.healthProbes.checkDatabase()
-      : true;
+    if (deps.isShuttingDown?.()) {
+      return reply.status(503).send({
+        status: 'draining',
+        dependencies: { postgres: false, redis: false },
+        timestamp: new Date().toISOString(),
+      });
+    }
+    const dbOk = deps.healthProbes?.checkDatabase ? await deps.healthProbes.checkDatabase() : true;
     const redisOk = deps.healthProbes?.checkRedis ? await deps.healthProbes.checkRedis() : true;
     const ready = dbOk && redisOk;
     return reply.status(ready ? 200 : 503).send({
@@ -93,9 +123,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   app.get('/health', async (_request, reply) => {
-    const dbOk = deps.healthProbes?.checkDatabase
-      ? await deps.healthProbes.checkDatabase()
-      : true;
+    const dbOk = deps.healthProbes?.checkDatabase ? await deps.healthProbes.checkDatabase() : true;
     const redisOk = deps.healthProbes?.checkRedis ? await deps.healthProbes.checkRedis() : true;
     const brokers = deps.healthProbes?.checkBrokers
       ? await deps.healthProbes.checkBrokers()
@@ -126,7 +154,10 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   });
 
   app.get('/dashboard', async (_request, reply) => {
-    return reply.header('Content-Type', 'text/html; charset=utf-8').status(200).send(DASHBOARD_HTML);
+    return reply
+      .header('Content-Type', 'text/html; charset=utf-8')
+      .status(200)
+      .send(DASHBOARD_HTML);
   });
 
   registerEventsRoutes(app, deps.pipeline, deps.authService, deps.rateLimiter);
@@ -142,15 +173,11 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
       deps.deduplicator,
       deps.abTestingService,
       deps.businessImpactService,
+      deps.preferenceService,
     );
   }
   if (deps.complianceAuditService) {
-    registerComplianceRoutes(
-      app,
-      deps.complianceAuditService,
-      deps.authService,
-      deps.rateLimiter,
-    );
+    registerComplianceRoutes(app, deps.complianceAuditService, deps.authService, deps.rateLimiter);
   }
   if (deps.retryAndDlq) {
     registerDlqRoutes(app, deps.retryAndDlq, deps.authService, deps.rateLimiter);

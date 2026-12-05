@@ -50,7 +50,12 @@ export function isWithinQuietWindow(
   if (startMin > endMin) {
     // Overnight window e.g. 21:00 - 08:00
     const active = nowMin >= startMin || nowMin < endMin;
-    let releaseLocal = localTime.set({ hour: endHour, minute: endMinute, second: 0, millisecond: 0 });
+    let releaseLocal = localTime.set({
+      hour: endHour,
+      minute: endMinute,
+      second: 0,
+      millisecond: 0,
+    });
     if (nowMin >= startMin) {
       releaseLocal = releaseLocal.plus({ days: 1 });
     }
