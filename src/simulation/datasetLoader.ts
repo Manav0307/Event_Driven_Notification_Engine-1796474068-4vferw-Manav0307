@@ -180,15 +180,18 @@ export async function parseEventsFromCsv(
         cols;
       if (!eventId || !eventType || !userId || !timestamp || !payloadJson) return;
       const payload = JSON.parse(payloadJson) as Record<string, unknown>;
-      validateIngestEvent({
-        event_type: eventType as EventCode,
-        event_id: eventId,
-        source_system: sourceSystem || 'simulation_csv',
-        timestamp,
-        priority: Number(priorityStr || 3),
-        user_id: userId,
-        payload,
-      });
+      validateIngestEvent(
+        {
+          event_type: eventType as EventCode,
+          event_id: eventId,
+          source_system: sourceSystem || 'simulation_csv',
+          timestamp,
+          priority: Number(priorityStr || 3),
+          user_id: userId,
+          payload,
+        },
+        { allowHistoricalDeadlines: true },
+      );
       rows.push({
         event_id: eventId,
         event_type: eventType as EventCode,

@@ -250,3 +250,17 @@ paths:
       responses:
         "200":
           description: User PII and payloads anonymised
+  /api/v1/analytics/suppressed:
+    get:
+      summary: Suppressed-notification ledger and hotspot analytics (ADMIN/OPERATOR)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: period
+          schema:
+            type: string
+            default: 7d
+      responses:
+        "200":
+          description: Breakdown of suppressed notifications (CAPPED, QUIET, DND, BUDGET_DIGEST, LOAD_SHED) vs notified/delivered counts

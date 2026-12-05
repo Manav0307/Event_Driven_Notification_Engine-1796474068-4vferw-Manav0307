@@ -8,6 +8,7 @@ import type {
 import { DndComplianceService } from '../compliance/dnd/dndService';
 import { EventCode } from '../events/taxonomy';
 import { NotificationStateMachine } from '../notifications/state-machine/stateMachine';
+import { BackpressureController } from '../notifications/engine/backpressure';
 import { metricsService } from '../observability/metrics';
 import { withCorrelation } from '../utils/logger';
 import { CircuitBreakerManager, circuitStateToNumeric } from './circuit-breaker/circuitBreaker';
@@ -41,6 +42,7 @@ export class DeliveryOrchestrator {
     private readonly dndService: DndComplianceService,
     private readonly retryService: RetryAndDlqService,
     private readonly onAlert?: (alertName: string, payload: Record<string, unknown>) => void,
+    private readonly backpressure?: BackpressureController,
   ) {
     this.stateMachine = new NotificationStateMachine(db);
   }
@@ -261,11 +263,21 @@ export class DeliveryOrchestrator {
         lastError = result.errorMessage ?? result.errorCode ?? 'Provider send failed';
         lastFailureType = result.failureType ?? 'PERMANENT';
         if (lastFailureType === 'TRANSIENT') {
-          breaker.recordFailure(lastError);
-          metricsService.providerCircuitState.set(
-            { provider: provider.name },
-            circuitStateToNumeric(breaker.getState()),
-          );
+          // Do not trip circuit breaker on client-side WhatsApp tier throttling
+          if (
+            !(
+              notification.channel === 'whatsapp' &&
+              (result.errorCode === 'RATE_LIMIT_80_PER_SEC' ||
+                result.errorCode === 'DAILY_TIER_LIMIT_EXCEEDED' ||
+                result.errorCode === 'TEMPLATE_QUALITY_RED')
+            )
+          ) {
+            breaker.recordFailure(lastError);
+            metricsService.providerCircuitState.set(
+              { provider: provider.name },
+              circuitStateToNumeric(breaker.getState()),
+            );
+          }
         } else {
           // Permanent recipient error shouldn't open circuit or retry endlessly
           break;
@@ -331,6 +343,58 @@ export class DeliveryOrchestrator {
       }
     }
 
+    // WhatsApp throttled / quality-RED fallback -> reroute to SMS or Push (Section C2.3)
+    if (notification.channel === 'whatsapp' && lastFailureType === 'TRANSIENT') {
+      const fallbackOrder: NotificationChannel[] = ['push', 'sms'];
+      for (const fbChannel of fallbackOrder) {
+        const fbProviders = this.providerRegistry.getProvidersForChannel(fbChannel);
+        for (const fbProvider of fbProviders) {
+          const fbBreaker = this.circuitBreakers.getBreaker(fbProvider.name);
+          if (!fbBreaker.canExecute()) continue;
+          try {
+            const fbResult = await fbProvider.send({
+              ...prepared,
+              channel: fbChannel,
+              recipient: this.resolveRecipientAddress(fbChannel, user, notification.metadata),
+            });
+            if (fbResult.success) {
+              fbBreaker.recordSuccess();
+              await this.stateMachine.transition({
+                notificationId: notification.id,
+                notificationCreatedAt: new Date(notification.created_at),
+                fromStatus: notification.status,
+                toStatus: 'SENT',
+                actor: 'whatsapp_throttle_fallback',
+                metadata: {
+                  original_channel: 'whatsapp',
+                  fallback_channel: fbChannel,
+                  provider: fbProvider.name,
+                  external_id: fbResult.externalId,
+                },
+                extraUpdates: {
+                  provider: fbProvider.name,
+                  external_id: fbResult.externalId ?? null,
+                  cost_paisa: fbResult.costPaisa,
+                  delivery_attempts: notification.delivery_attempts + 1,
+                },
+              });
+              return {
+                notificationId: notification.id,
+                channel: notification.channel,
+                provider: fbProvider.name,
+                status: 'SENT',
+                externalId: fbResult.externalId,
+                failoverUsed: true,
+                fallbackChannel: fbChannel,
+              };
+            }
+          } catch {
+            fbBreaker.recordFailure(`${fbChannel} fallback failed`);
+          }
+        }
+      }
+    }
+
     // Release idempotency lock so scheduled retries can re-attempt cleanly
     if (this.redis) {
       await this.redis.del(`dispatch:idemp:${notification.id}`).catch(() => undefined);
@@ -372,16 +436,30 @@ export class DeliveryOrchestrator {
       (a, b) => order.indexOf(a.channel) - order.indexOf(b.channel),
     );
     const outcomes: SagaStepOutcome[] = [];
+    let anySucceeded = false;
 
     for (const item of ordered) {
       const res = await this.deliverNotification(item, user);
       outcomes.push({ channel: item.channel, result: res });
       if (res.status === 'DELIVERED' || res.status === 'SENT') {
+        anySucceeded = true;
         // Primary critical delivery confirmed; short-circuit costly fallback (e.g. IVR)
         if (item.channel === 'sms' || item.channel === 'push') {
           break;
         }
       }
+    }
+
+    if (!anySucceeded && ordered.length > 0 && this.backpressure) {
+      const first = ordered[0]!;
+      await this.backpressure.enqueueManualCallEscalation({
+        notification_id: first.id,
+        event_type: first.event_type,
+        user_id: user.external_user_id,
+        phone_number: user.phone_number,
+        reason: 'All automated Saga channels failed for CRITICAL alert',
+        created_at: new Date().toISOString(),
+      });
     }
     return outcomes;
   }

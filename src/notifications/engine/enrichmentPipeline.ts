@@ -15,9 +15,12 @@ import { PreferenceService } from '../../preferences/preferenceService';
 import { TemplateEngine } from '../../templates/engine/templateEngine';
 import { DndComplianceService } from '../../compliance/dnd/dndService';
 import { FrequencyCapService } from '../../compliance/frequency-cap/frequencyCapService';
+import { NotificationBudgetService } from '../../compliance/frequency-cap/notificationBudget';
 import { QuietHoursService } from '../../compliance/quiet-hours/quietHoursService';
 import { NotificationStateMachine } from '../state-machine/stateMachine';
 import { QueuePublisher } from '../routing/rabbitmqPublisher';
+import { BackpressureController, SystemLoadMetrics } from './backpressure';
+import { EventQualificationService } from './qualificationService';
 import { decryptPii } from '../../utils/crypto';
 import { ConflictError, NotFoundError } from '../../utils/errors';
 import { withCorrelation } from '../../utils/logger';
@@ -49,6 +52,8 @@ function getEstimatedDeliveryMs(channels: NotificationChannel[], priority: numbe
 
 export class NotificationPipelineEngine {
   private readonly stateMachine: NotificationStateMachine;
+  private readonly budgetService: NotificationBudgetService;
+  private readonly qualificationService: EventQualificationService;
 
   constructor(
     private readonly db: Knex,
@@ -61,8 +66,31 @@ export class NotificationPipelineEngine {
     private readonly quietHoursService: QuietHoursService,
     private readonly queuePublisher?: QueuePublisher,
     private readonly kafkaPublisher?: EventBusPublisher,
+    options?: {
+      budgetService?: NotificationBudgetService;
+      backpressureController?: BackpressureController;
+      qualificationService?: EventQualificationService;
+    },
   ) {
     this.stateMachine = new NotificationStateMachine(db);
+    this.budgetService = options?.budgetService ?? new NotificationBudgetService(redis);
+    this.qualificationService =
+      options?.qualificationService ??
+      new EventQualificationService(
+        this.dndService,
+        this.frequencyCapService,
+        this.quietHoursService,
+        this.budgetService,
+        options?.backpressureController,
+      );
+  }
+
+  public getQualificationService(): EventQualificationService {
+    return this.qualificationService;
+  }
+
+  public getBudgetService(): NotificationBudgetService {
+    return this.budgetService;
   }
 
   public async resolveUserContext(userIdParam: string): Promise<DecryptedUserContext> {
@@ -221,7 +249,9 @@ export class NotificationPipelineEngine {
   }
 
   /**
-   * Executes Enrichment -> Compliance (DND, Frequency Cap, Quiet Hours) -> Template Render -> QUEUED.
+   * Two-Phase Execution (Slack C6.2):
+   * Phase 1 (Qualification): Backpressure -> DND -> Notification Budget -> Frequency Cap -> Quiet Hours
+   * Phase 2 (Delivery): Only qualified events render templates -> ENRICHED -> ROUTED -> QUEUED
    */
   public async processCreatedNotifications(params: {
     notificationIds: string[];
@@ -230,6 +260,8 @@ export class NotificationPipelineEngine {
     user: DecryptedUserContext;
     channels: NotificationChannel[];
     correlationId: string;
+    systemLoadMetrics?: SystemLoadMetrics;
+    now?: Date;
   }): Promise<ChannelProcessingOutcome[]> {
     const def = getEventDefinition(params.event.event_type);
     const priority = params.event.priority ?? def.priority;
@@ -240,6 +272,63 @@ export class NotificationPipelineEngine {
       const notificationId = params.notificationIds[i]!;
       const channel = params.channels[i]!;
 
+      // Phase 1: Qualification (before heavy rendering or queue allocation)
+      const qualification = await this.qualificationService.qualify({
+        notificationId,
+        user: params.user,
+        eventType: params.event.event_type,
+        channel,
+        priority,
+        systemLoadMetrics: params.systemLoadMetrics,
+        now: params.now,
+      });
+
+      if (!qualification.qualified) {
+        await this.stateMachine.transition({
+          notificationId,
+          notificationCreatedAt: params.createdAt,
+          fromStatus: 'CREATED',
+          toStatus: qualification.targetStatus,
+          actor: qualification.actor,
+          metadata: {
+            decision: qualification.decision,
+            notified_state: false,
+            digest_converted: qualification.digest_converted,
+            suppression_reason: qualification.reason ?? qualification.decision,
+            ...qualification.complianceMetadata,
+          },
+          extraUpdates: {
+            failed_reason: qualification.reason ?? qualification.decision,
+            metadata: {
+              notified_state: false,
+              decision: qualification.decision,
+              digest_converted: qualification.digest_converted,
+              suppression_reason: qualification.reason ?? qualification.decision,
+              compliance: qualification.complianceMetadata,
+            },
+          },
+        });
+
+        log.info(
+          {
+            notificationId,
+            channel,
+            decision: qualification.decision,
+            status: qualification.targetStatus,
+          },
+          'Notification suppressed/deferred during Phase 1 qualification (template rendering skipped)',
+        );
+
+        outcomes.push({
+          notification_id: notificationId,
+          channel,
+          final_status: qualification.targetStatus,
+          compliance: qualification.complianceMetadata,
+        });
+        continue;
+      }
+
+      // Phase 2: Delivery (Template Render -> ENRICHED -> ROUTED -> QUEUED)
       const rendered = this.templateEngine.renderForChannel({
         eventType: params.event.event_type,
         channel,
@@ -262,99 +351,7 @@ export class NotificationPipelineEngine {
         },
       });
 
-      // 1. DND Check
-      const dndResult = await this.dndService.evaluate({
-        userId: params.user.id,
-        phoneHash: params.user.phone_hash,
-        eventType: params.event.event_type,
-        channel,
-      });
-
-      if (!dndResult.allowed) {
-        await this.stateMachine.transition({
-          notificationId,
-          notificationCreatedAt: params.createdAt,
-          fromStatus: 'ENRICHED',
-          toStatus: 'DND',
-          actor: 'dnd_compliance',
-          metadata: { ...dndResult },
-          extraUpdates: { failed_reason: dndResult.reason ?? dndResult.dnd_result },
-        });
-        outcomes.push({
-          notification_id: notificationId,
-          channel,
-          final_status: 'DND',
-          compliance: { ...dndResult },
-        });
-        continue;
-      }
-
-      // 2. Frequency Capping
-      const capResult = await this.frequencyCapService.checkAndConsume({
-        userId: params.user.id,
-        eventType: params.event.event_type,
-        channel,
-        notificationId,
-      });
-
-      if (!capResult.allowed) {
-        await this.stateMachine.transition({
-          notificationId,
-          notificationCreatedAt: params.createdAt,
-          fromStatus: 'ENRICHED',
-          toStatus: 'CAPPED',
-          actor: 'frequency_cap_engine',
-          metadata: { ...capResult },
-          extraUpdates: { failed_reason: `Capped by ${capResult.capped_by}` },
-        });
-        outcomes.push({
-          notification_id: notificationId,
-          channel,
-          final_status: 'CAPPED',
-          compliance: { ...dndResult, frequency_cap: capResult },
-        });
-        continue;
-      }
-
-      // 3. Quiet Hours
-      const quietResult = await this.quietHoursService.evaluateAndQueue({
-        userId: params.user.id,
-        notificationId,
-        priority,
-        timezone: params.user.timezone,
-        quietStart: params.user.quiet_hours_start,
-        quietEnd: params.user.quiet_hours_end,
-      });
-
-      if (quietResult.in_quiet_hours) {
-        await this.stateMachine.transition({
-          notificationId,
-          notificationCreatedAt: params.createdAt,
-          fromStatus: 'ENRICHED',
-          toStatus: 'QUIET',
-          actor: 'quiet_hours_enforcer',
-          metadata: { ...quietResult },
-        });
-        outcomes.push({
-          notification_id: notificationId,
-          channel,
-          final_status: 'QUIET',
-          compliance: { ...dndResult, frequency_cap: capResult, quiet_hours: quietResult },
-        });
-        continue;
-      }
-
-      // 4. Routed & Queued for Phase 2 delivery
-      const complianceMeta = {
-        dnd_checked: dndResult.dnd_checked,
-        dnd_check_timestamp: dndResult.dnd_check_timestamp,
-        dnd_result: dndResult.dnd_result,
-        classification: dndResult.classification,
-        regulatory_override: def.is_regulatory_mandate,
-        frequency_cap_checked: true,
-        frequency_cap_result: capResult.bypassed_reason ?? 'WITHIN_LIMITS',
-        quiet_hours_bypassed: quietResult.bypassed,
-      };
+      const complianceMeta = qualification.complianceMetadata;
 
       await this.stateMachine.transition({
         notificationId,
@@ -362,8 +359,13 @@ export class NotificationPipelineEngine {
         fromStatus: 'ENRICHED',
         toStatus: 'ROUTED',
         actor: 'routing_engine',
-        metadata: { channel, compliance: complianceMeta },
-        extraUpdates: { metadata: { compliance: complianceMeta } },
+        metadata: { channel, notified_state: true, compliance: complianceMeta },
+        extraUpdates: {
+          metadata: {
+            notified_state: true,
+            compliance: complianceMeta,
+          },
+        },
       });
 
       await this.stateMachine.transition({

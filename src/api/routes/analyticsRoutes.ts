@@ -64,6 +64,15 @@ export function registerAnalyticsRoutes(
     },
   );
 
+  app.get<{ Querystring: { period?: string } }>(
+    '/api/v1/analytics/suppressed',
+    { preHandler },
+    async (request, reply) => {
+      const data = await analytics.getSuppressedNotificationsReport(request.query.period);
+      return reply.status(200).send(data);
+    },
+  );
+
   if (deduplicator) {
     app.get('/api/v1/analytics/dedup-incidents', { preHandler }, async (_request, reply) => {
       return reply.status(200).send(deduplicator.generateStormIncidentReport());

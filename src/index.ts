@@ -11,11 +11,15 @@ import { PreferenceService } from './preferences/preferenceService';
 import { ComplianceAuditService } from './compliance/auditService';
 import { DndComplianceService } from './compliance/dnd/dndService';
 import { FrequencyCapService } from './compliance/frequency-cap/frequencyCapService';
+import { NotificationBudgetService } from './compliance/frequency-cap/notificationBudget';
 import { QuietHoursService } from './compliance/quiet-hours/quietHoursService';
 import { PrivacyAndRetentionService } from './compliance/privacyService';
 import { RabbitMqPublisher } from './notifications/routing/rabbitmqPublisher';
+import { BackpressureController } from './notifications/engine/backpressure';
 import { NotificationPipelineEngine } from './notifications/engine/enrichmentPipeline';
+import { EventQualificationService } from './notifications/engine/qualificationService';
 import { ProviderRegistry } from './delivery/providers/providerRegistry';
+import { WhatsAppTierManager } from './delivery/providers/whatsappTierManager';
 import {
   CircuitBreakerManager,
   circuitStateToNumeric,
@@ -43,14 +47,24 @@ async function bootstrap(): Promise<void> {
   const templateEngine = new TemplateEngine();
   const dndService = new DndComplianceService(db, redis);
   const frequencyCapService = new FrequencyCapService(redis);
+  const notificationBudgetService = new NotificationBudgetService(redis);
   const quietHoursService = new QuietHoursService(redis);
   const privacyService = new PrivacyAndRetentionService(db, redis);
-  const complianceAuditService = new ComplianceAuditService(db);
+  const alerting = new AlertingService();
+  const complianceAuditService = new ComplianceAuditService(db, alerting);
   const rabbitPublisher = new RabbitMqPublisher();
   const kafkaBus = new KafkaEventBus();
 
-  const alerting = new AlertingService();
-  const providerRegistry = new ProviderRegistry();
+  const whatsAppTierManager = new WhatsAppTierManager(redis);
+  const backpressure = new BackpressureController(redis);
+  const qualificationService = new EventQualificationService(
+    dndService,
+    frequencyCapService,
+    quietHoursService,
+    notificationBudgetService,
+    backpressure,
+  );
+  const providerRegistry = new ProviderRegistry(undefined, whatsAppTierManager);
   const circuitBreakers = new CircuitBreakerManager({}, (event) => {
     metricsService.providerCircuitState.set(
       { provider: event.provider },
@@ -79,6 +93,7 @@ async function bootstrap(): Promise<void> {
         payload,
       );
     },
+    backpressure,
   );
   const analyticsService = new AnalyticsService(db, redis);
   const abTestingService = new AbTestingService(db);
@@ -97,6 +112,11 @@ async function bootstrap(): Promise<void> {
     quietHoursService,
     rabbitPublisher,
     kafkaBus,
+    {
+      budgetService: notificationBudgetService,
+      backpressureController: backpressure,
+      qualificationService,
+    },
   );
 
   await rabbitPublisher.connect();

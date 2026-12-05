@@ -248,7 +248,10 @@ function formatZodIssues(issues: z.ZodIssue[], prefix = ''): ValidationFieldErro
  * Validates both the event envelope and the event_type-specific payload strictly.
  * Rejects any unexpected fields (no allowUnknown) per Section A10.1B.
  */
-export function validateIngestEvent(input: unknown): ValidatedEventEnvelope {
+export function validateIngestEvent(
+  input: unknown,
+  options: { allowHistoricalDeadlines?: boolean } = {},
+): ValidatedEventEnvelope {
   const envelopeResult = baseEventEnvelopeSchema.safeParse(input);
   if (!envelopeResult.success) {
     throw new ValidationError(
@@ -258,8 +261,23 @@ export function validateIngestEvent(input: unknown): ValidatedEventEnvelope {
   }
 
   const envelope = envelopeResult.data;
+  let payloadToValidate = envelope.payload;
+
+  // Historical CSV replay events carry past deadlines relative to event timestamp
+  if (
+    options.allowHistoricalDeadlines &&
+    envelope.event_type === 'RISK-001' &&
+    typeof payloadToValidate.deadline === 'string' &&
+    !Number.isNaN(Date.parse(payloadToValidate.deadline))
+  ) {
+    payloadToValidate = {
+      ...payloadToValidate,
+      deadline: new Date(Date.now() + 3600_000).toISOString(),
+    };
+  }
+
   const payloadSchema = payloadSchemas[envelope.event_type];
-  const payloadResult = payloadSchema.safeParse(envelope.payload);
+  const payloadResult = payloadSchema.safeParse(payloadToValidate);
   if (!payloadResult.success) {
     throw new ValidationError(
       'Event payload validation failed',
@@ -269,6 +287,9 @@ export function validateIngestEvent(input: unknown): ValidatedEventEnvelope {
 
   return {
     ...envelope,
-    payload: payloadResult.data as Record<string, unknown>,
+    payload:
+      options.allowHistoricalDeadlines && envelope.event_type === 'RISK-001'
+        ? envelope.payload
+        : (payloadResult.data as Record<string, unknown>),
   };
 }

@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import type { EventCode } from '../../events/taxonomy';
 import { getEventDefinition } from '../../events/taxonomy';
-import type { SupportedLocale } from '../../database/models/types';
+import type { DndClassification, SupportedLocale } from '../../database/models/types';
+import { ValidationError } from '../../utils/errors';
 
 export interface EventLocaleCopy {
   sms?: string;
@@ -21,6 +22,8 @@ export interface LocaleBundle {
   events: Partial<Record<EventCode, EventLocaleCopy>>;
 }
 
+export type TemplateReviewStatus = 'APPROVED' | 'PENDING_REVIEW';
+
 export interface TemplateDefinition {
   template_id: string;
   event_type: EventCode;
@@ -29,6 +32,8 @@ export interface TemplateDefinition {
   sender_id: string;
   max_sms_length: number;
   personalisation_fields: string[];
+  classification: DndClassification;
+  review_status: TemplateReviewStatus;
 }
 
 const SUPPORTED_LOCALES: SupportedLocale[] = ['en', 'hi', 'mr', 'ta', 'te'];
@@ -69,6 +74,8 @@ export class TemplateRegistry {
           sender_id: 'ZTHETA',
           max_sms_length: 160,
           personalisation_fields: tax.personalisation_fields,
+          classification: tax.dnd_classification,
+          review_status: 'APPROVED',
         },
       ];
 
@@ -82,6 +89,8 @@ export class TemplateRegistry {
           sender_id: 'ZTHETA',
           max_sms_length: 160,
           personalisation_fields: tax.personalisation_fields,
+          classification: tax.dnd_classification,
+          review_status: 'APPROVED',
         });
       }
 
@@ -130,5 +139,38 @@ export class TemplateRegistry {
       resolvedLocale: requestedBundle?.events[eventType] ? locale : 'en',
       appName: requestedBundle?.app_name ?? enBundle.app_name,
     };
+  }
+
+  /**
+   * Registers or overrides template definitions (Section C3.3 Governance).
+   */
+  public registerCustomTemplate(definition: TemplateDefinition): void {
+    const existing = this.definitions.get(definition.event_type) ?? [];
+    const filtered = existing.filter((d) => d.template_id !== definition.template_id);
+    filtered.unshift(definition);
+    this.definitions.set(definition.event_type, filtered);
+  }
+
+  public approveTemplate(templateId: string): boolean {
+    for (const versions of this.definitions.values()) {
+      const found = versions.find((v) => v.template_id === templateId);
+      if (found) {
+        found.review_status = 'APPROVED';
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Blocks dispatch of unapproved PROMOTIONAL or PENDING_REVIEW templates (Section C3.3).
+   */
+  public assertTemplateApprovedForDispatch(definition: TemplateDefinition): void {
+    if (definition.review_status !== 'APPROVED') {
+      throw new ValidationError(
+        `Template ${definition.template_id} (${definition.classification}) is PENDING_REVIEW and blocked from live dispatch`,
+        [{ field: 'template_id', error: `review_status=${definition.review_status}` }],
+      );
+    }
   }
 }

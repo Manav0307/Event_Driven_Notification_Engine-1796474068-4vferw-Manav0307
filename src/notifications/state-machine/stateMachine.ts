@@ -3,7 +3,7 @@ import type { NotificationStatus } from '../../database/models/types';
 import { ConflictError } from '../../utils/errors';
 
 const LEGAL_TRANSITIONS: Record<NotificationStatus, NotificationStatus[]> = {
-  CREATED: ['ENRICHED', 'FAILED'],
+  CREATED: ['ENRICHED', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
   ENRICHED: ['ROUTED', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
   ROUTED: ['QUEUED', 'CAPPED', 'QUIET', 'DND', 'FAILED'],
   QUEUED: ['SENT', 'CAPPED', 'QUIET', 'DND', 'FAILED', 'RETRYING', 'DLQ'],

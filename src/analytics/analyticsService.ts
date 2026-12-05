@@ -31,6 +31,29 @@ export interface DeliveryRatesReport {
   };
 }
 
+export interface SuppressedNotificationsReport {
+  period: { start: string; end: string };
+  summary: {
+    total_events: number;
+    notified_count: number;
+    delivered_count: number;
+    suppressed_count: number;
+    suppression_rate: number;
+    digest_converted_count: number;
+    load_shed_count: number;
+  };
+  by_status: Record<string, number>;
+  by_reason: Record<string, number>;
+  by_event_type: Record<string, number>;
+  by_channel: Record<string, number>;
+  hotspots: Array<{
+    event_type: string;
+    channel: string;
+    suppressed_count: number;
+    top_reason: string;
+  }>;
+}
+
 function parsePeriodStart(period = '7d'): { start: Date; end: Date } {
   const end = new Date();
   const match = /^(\d+)([dh])$/i.exec(period.trim());
@@ -350,6 +373,119 @@ export class AnalyticsService {
     return {
       event_type: eventType ?? 'all',
       by_language: byLang,
+    };
+  }
+
+  /**
+   * Slack Suppressed-Notification Ledger (Section C6.4):
+   * Tracks suppressed notifications (CAPPED, QUIET, DND, BUDGET_DIGEST, LOAD_SHED)
+   * separately from notified & delivered counts to expose over-notification hotspots.
+   */
+  public async getSuppressedNotificationsReport(
+    period = '7d',
+  ): Promise<SuppressedNotificationsReport> {
+    const { start, end } = parsePeriodStart(period);
+    const rows = await this.db<NotificationRecord>('notifications')
+      .where('created_at', '>=', start)
+      .where('created_at', '<=', end);
+
+    const notifiedStates = new Set([
+      'ENRICHED',
+      'ROUTED',
+      'QUEUED',
+      'SENT',
+      'DELIVERED',
+      'READ',
+      'RETRYING',
+      'FAILED',
+      'BOUNCED',
+      'DLQ',
+    ]);
+    const deliveredStates = new Set(['DELIVERED', 'READ']);
+    const suppressedStates = new Set(['CAPPED', 'QUIET', 'DND']);
+
+    let notifiedCount = 0;
+    let deliveredCount = 0;
+    let suppressedCount = 0;
+    let digestConvertedCount = 0;
+    let loadShedCount = 0;
+
+    const byStatus: Record<string, number> = {};
+    const byReason: Record<string, number> = {};
+    const byEventType: Record<string, number> = {};
+    const byChannel: Record<string, number> = {};
+    const hotspotMap = new Map<
+      string,
+      { event_type: string; channel: string; count: number; reasons: Record<string, number> }
+    >();
+
+    for (const r of rows) {
+      if (notifiedStates.has(r.status)) {
+        notifiedCount++;
+      }
+      if (deliveredStates.has(r.status)) {
+        deliveredCount++;
+      }
+      if (!suppressedStates.has(r.status)) {
+        continue;
+      }
+
+      suppressedCount++;
+      const meta = (r.metadata ?? {}) as Record<string, unknown>;
+      const reason = String(meta.suppression_reason ?? r.failed_reason ?? r.status);
+      const isDigest = Boolean(meta.digest_converted) || reason.includes('BUDGET_EXHAUSTED_DIGEST');
+      const isLoadShed = reason.includes('LOAD_SHED');
+
+      if (isDigest) digestConvertedCount++;
+      if (isLoadShed) loadShedCount++;
+
+      byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
+      byReason[reason] = (byReason[reason] ?? 0) + 1;
+      byEventType[r.event_type] = (byEventType[r.event_type] ?? 0) + 1;
+      byChannel[r.channel] = (byChannel[r.channel] ?? 0) + 1;
+
+      const hk = `${r.event_type}:${r.channel}`;
+      const existing = hotspotMap.get(hk) ?? {
+        event_type: r.event_type,
+        channel: r.channel,
+        count: 0,
+        reasons: {},
+      };
+      existing.count++;
+      existing.reasons[reason] = (existing.reasons[reason] ?? 0) + 1;
+      hotspotMap.set(hk, existing);
+    }
+
+    const hotspots = Array.from(hotspotMap.values())
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10)
+      .map((h) => {
+        const topReason =
+          Object.entries(h.reasons).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'UNKNOWN';
+        return {
+          event_type: h.event_type,
+          channel: h.channel,
+          suppressed_count: h.count,
+          top_reason: topReason,
+        };
+      });
+
+    return {
+      period: { start: start.toISOString(), end: end.toISOString() },
+      summary: {
+        total_events: rows.length,
+        notified_count: notifiedCount,
+        delivered_count: deliveredCount,
+        suppressed_count: suppressedCount,
+        suppression_rate: rows.length > 0 ? Number((suppressedCount / rows.length).toFixed(4)) : 0,
+        digest_converted_count: digestConvertedCount,
+        load_shed_count: loadShedCount,
+      },
+      by_status: byStatus,
+      by_reason: byReason,
+      by_event_type: byEventType,
+      by_channel: byChannel,
+      hotspots,
     };
   }
 }

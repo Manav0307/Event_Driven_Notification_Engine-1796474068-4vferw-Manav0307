@@ -11,12 +11,15 @@ import {
   resolveProviderEffectiveMode,
   ValidationResult,
 } from './types';
+import { WhatsAppTierManager } from './whatsappTierManager';
 
 export class WhatsAppCloudProvider implements DeliveryProvider {
   public readonly name = 'whatsapp_cloud';
   public readonly channel = 'whatsapp' as const;
   public readonly priorityOrder = 1;
   public readonly defaultCostPaisa = 45;
+
+  constructor(private readonly tierManager = new WhatsAppTierManager(null)) {}
 
   public getEffectiveMode(): ProviderEffectiveMode {
     const env = getEnv();
@@ -56,6 +59,24 @@ export class WhatsAppCloudProvider implements DeliveryProvider {
         failureType: 'PERMANENT',
         errorCode: 'INVALID_WHATSAPP_NUMBER',
         errorMessage: check.reason,
+        costPaisa: 0,
+        latencyMs: Date.now() - start,
+        mode,
+      };
+    }
+
+    const tierCheck = await this.tierManager.checkAndConsume({
+      userId: notification.userId,
+      templateName: notification.whatsappTemplate ?? 'generic_alert_v1',
+    });
+    if (!tierCheck.allowed) {
+      return {
+        success: false,
+        provider: this.name,
+        status: 'FAILED',
+        failureType: 'TRANSIENT',
+        errorCode: tierCheck.reason ?? 'WHATSAPP_THROTTLED',
+        errorMessage: `WhatsApp throttled (${tierCheck.reason}, tier=${tierCheck.tier}, quality=${tierCheck.qualityRating})`,
         costPaisa: 0,
         latencyMs: Date.now() - start,
         mode,
@@ -142,12 +163,14 @@ export class WhatsAppCloudProvider implements DeliveryProvider {
   }
 
   public async getQuota(): Promise<QuotaInfo> {
-    // Enforces Paytm Money lesson (Section C2): 80 msg/sec throughput ceiling
+    // Enforces Paytm Money lesson (Section C2): Tier 1-4 daily limit & 80 msg/s throughput ceiling
+    const dailyLimit = this.tierManager.getDailyUniqueUserLimit();
+    const rateLimitPerSec = getEnv().WHATSAPP_RATE_LIMIT_PER_SEC;
     return {
       provider: this.name,
-      remaining: 100000,
-      limit: 100000,
-      rateLimitPerSec: 80,
+      remaining: dailyLimit,
+      limit: dailyLimit,
+      rateLimitPerSec,
       resetsAt: new Date(Date.now() + 86400000).toISOString(),
     };
   }

@@ -7,12 +7,13 @@ import { Msg91SmsProvider } from './msg91Provider';
 import { TwilioSmsProvider } from './twilioProvider';
 import type { DeliveryProvider, ProviderEffectiveMode } from './types';
 import { WhatsAppCloudProvider } from './whatsappProvider';
+import { WhatsAppTierManager } from './whatsappTierManager';
 
 export class ProviderRegistry {
   private readonly providers = new Map<string, DeliveryProvider>();
   public readonly inAppProvider: SocketIoInAppProvider;
 
-  constructor(customProviders?: DeliveryProvider[]) {
+  constructor(customProviders?: DeliveryProvider[], whatsAppTierManager?: WhatsAppTierManager) {
     this.inAppProvider = new SocketIoInAppProvider();
     const defaults: DeliveryProvider[] = customProviders ?? [
       new Msg91SmsProvider(),
@@ -20,7 +21,7 @@ export class ProviderRegistry {
       new NodemailerEmailProvider(),
       new FcmPushProvider(),
       new ApnsPushProvider(),
-      new WhatsAppCloudProvider(),
+      new WhatsAppCloudProvider(whatsAppTierManager),
       this.inAppProvider,
       new IvrCallProvider(),
       new WebhookProvider(),

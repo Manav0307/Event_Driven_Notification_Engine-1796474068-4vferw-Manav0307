@@ -54,6 +54,9 @@ const envSchema = z.object({
   DEFAULT_QUIET_HOURS_START: z.string().default('21:00'),
   DEFAULT_QUIET_HOURS_END: z.string().default('08:00'),
   DEDUP_TTL_SECONDS: z.coerce.number().int().positive().default(300),
+  DAILY_NOTIFICATION_BUDGET: z.coerce.number().int().positive().default(15),
+  WHATSAPP_BUSINESS_TIER: z.coerce.number().int().min(1).max(4).default(2),
+  WHATSAPP_RATE_LIMIT_PER_SEC: z.coerce.number().int().positive().default(80),
 
   PROVIDER_MODE: z.enum(['mock', 'hybrid', 'sandbox']).default('mock'),
   ALLOW_MOCK_FALLBACK: z

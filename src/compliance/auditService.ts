@@ -1,5 +1,6 @@
 import type { Knex } from 'knex';
 import type { ConsentRecord, NotificationRecord } from '../database/models/types';
+import type { AlertingService } from '../observability/alerting';
 
 export interface SmsAuditRow {
   notification_id: string;
@@ -31,8 +32,19 @@ export interface ComplianceAuditReport {
   records: SmsAuditRow[];
 }
 
+export interface DndSelfReportResult {
+  compliant: boolean;
+  violations_found: number;
+  self_reported: boolean;
+  alert_triggered: boolean;
+  checked_at: string;
+}
+
 export class ComplianceAuditService {
-  constructor(private readonly db: Knex) {}
+  constructor(
+    private readonly db: Knex,
+    private readonly alerting?: AlertingService,
+  ) {}
 
   public async generateAuditReport(days = 90): Promise<ComplianceAuditReport> {
     const cutoff = new Date(Date.now() - days * 86400_000);
@@ -151,5 +163,53 @@ export class ComplianceAuditService {
       ].join(','),
     );
     return [header, ...lines].join('\n');
+  }
+
+  /**
+   * Automated TRAI DND Self-Check & Violation Self-Reporting (Section C3.3):
+   * Triggers a CRITICAL DNDViolationDetected alert immediately if any anomaly is detected.
+   */
+  public async checkForViolationsAndSelfReport(days = 90): Promise<DndSelfReportResult> {
+    const report = await this.generateAuditReport(days);
+    const uncheckedSentCount = report.records.filter(
+      (r) =>
+        r.classification === 'PROMOTIONAL' &&
+        (r.status === 'SENT' || r.status === 'DELIVERED' || r.status === 'READ') &&
+        !r.dnd_checked,
+    ).length;
+
+    const violationsFound = report.summary.promotional_violations + uncheckedSentCount;
+    const checkedAt = new Date().toISOString();
+
+    if (violationsFound > 0) {
+      if (this.alerting) {
+        await this.alerting.triggerAlert(
+          'DNDViolationDetected',
+          'CRITICAL',
+          'Promotional SMS DND compliance anomaly detected during automated self-check',
+          {
+            violations_found: violationsFound,
+            promotional_violations: report.summary.promotional_violations,
+            unchecked_promotional_sent: uncheckedSentCount,
+            window_days: days,
+          },
+        );
+      }
+      return {
+        compliant: false,
+        violations_found: violationsFound,
+        self_reported: true,
+        alert_triggered: Boolean(this.alerting),
+        checked_at: checkedAt,
+      };
+    }
+
+    return {
+      compliant: true,
+      violations_found: 0,
+      self_reported: false,
+      alert_triggered: false,
+      checked_at: checkedAt,
+    };
   }
 }

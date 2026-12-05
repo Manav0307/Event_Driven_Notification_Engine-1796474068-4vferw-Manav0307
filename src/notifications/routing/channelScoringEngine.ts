@@ -1,5 +1,6 @@
 import type { NotificationChannel } from '../../database/models/types';
 import { EventCode, getEventDefinition } from '../../events/taxonomy';
+import type { UserFeatureVector } from '../../preferences/featureStore';
 
 export interface UserChannelEngagement {
   deliveryRate: number; // 0..1
@@ -11,6 +12,7 @@ export interface ChannelRoutingDecision {
   mandatoryChannels: NotificationChannel[];
   scores: Record<string, number>;
   budgetSkippedChannels: NotificationChannel[];
+  recommendedDigestMode?: 'immediate' | 'weekly_digest';
 }
 
 const CHANNEL_COST_PAISA: Record<NotificationChannel, number> = {
@@ -45,6 +47,7 @@ export class ChannelRoutingEngine {
     eventType: EventCode;
     preferredChannels: NotificationChannel[];
     engagementByChannel?: Partial<Record<NotificationChannel, UserChannelEngagement>>;
+    featureVector?: UserFeatureVector | null;
     dailyBudgetRemainingPaisa?: number;
   }): ChannelRoutingDecision {
     const def = getEventDefinition(params.eventType);
@@ -56,10 +59,22 @@ export class ChannelRoutingEngine {
       ...params.preferredChannels,
       ...mandatorySet,
     ]);
+    if (params.featureVector && params.featureVector.days_since_last_login >= 30) {
+      // Dormant user re-engagement: include WhatsApp as candidate channel (Section C5.5)
+      candidateSet.add('whatsapp');
+    }
 
     const scores: Record<string, number> = {};
     const budgetSkippedChannels: NotificationChannel[] = [];
     const eligible: NotificationChannel[] = [];
+    let recommendedDigestMode: 'immediate' | 'weekly_digest' = 'immediate';
+
+    if (
+      !def.is_regulatory_mandate &&
+      params.featureVector?.preferred_digest_mode === 'weekly_digest'
+    ) {
+      recommendedDigestMode = 'weekly_digest';
+    }
 
     for (const channel of candidateSet) {
       const isMandatory = mandatorySet.has(channel);
@@ -81,16 +96,33 @@ export class ChannelRoutingEngine {
       // Priority 2: User explicit preference score
       const prefScore = params.preferredChannels.includes(channel) ? 200 : 0;
 
-      // Priority 3: Historical delivery & open engagement score
+      // Priority 3: Historical delivery & open engagement score + Groww Feature Store personalisation
       const eng = params.engagementByChannel?.[channel];
       const deliveryRate = eng?.deliveryRate ?? DEFAULT_DELIVERY_RATE[channel] ?? 0.8;
-      const openRate = eng?.openRate ?? 0.35;
+      const featureOpen = params.featureVector?.channel_engagement[channel];
+      const openRate = eng?.openRate ?? featureOpen ?? 0.35;
       const engagementScore = deliveryRate * 60 + openRate * 40;
+
+      // Behavioural archetype boost (Section C5.5)
+      let archetypeBoost = 0;
+      const fv = params.featureVector;
+      if (fv) {
+        if (fv.days_since_last_login >= 30 && channel === 'whatsapp') {
+          archetypeBoost += 260; // Re-engage dormant users via WhatsApp
+        } else if (fv.activity_7d_sessions_per_day >= 10 && channel === 'push') {
+          archetypeBoost += 80; // Active trader real-time push
+        } else if (fv.preferred_digest_mode === 'weekly_digest' && channel === 'email') {
+          archetypeBoost += 90; // Passive SIP investor weekly email digest
+        }
+      }
 
       // Priority 4: Cost efficiency bonus (lower cost = higher bonus)
       const costPenalty = def.priority === 1 ? cost * 0.05 : cost * 0.5;
 
-      scores[channel] = Math.round((regulatoryScore + prefScore + engagementScore - costPenalty) * 100) / 100;
+      scores[channel] =
+        Math.round(
+          (regulatoryScore + prefScore + engagementScore + archetypeBoost - costPenalty) * 100,
+        ) / 100;
       eligible.push(channel);
     }
 
@@ -101,6 +133,7 @@ export class ChannelRoutingEngine {
       mandatoryChannels: Array.from(mandatorySet),
       scores,
       budgetSkippedChannels,
+      recommendedDigestMode,
     };
   }
 }

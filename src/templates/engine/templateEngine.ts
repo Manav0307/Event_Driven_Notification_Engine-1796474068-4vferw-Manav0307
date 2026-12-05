@@ -197,6 +197,7 @@ export class TemplateEngine {
   }): RenderedChannelPayload {
     const { eventType, channel, payload, user, eventId } = params;
     const def = this.registry.selectTemplateVersion(eventType, user.external_user_id);
+    this.registry.assertTemplateApprovedForDispatch(def);
     const { copy, resolvedLocale, appName } = this.registry.getLocaleCopy(
       eventType,
       user.preferred_language,

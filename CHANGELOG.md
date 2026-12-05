@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.4.0] - Part C Phase 2 (Two-Phase Qualification, Notification Budget, Suppressed Ledger & Anti-Pattern Audit)
+- Decoupled Phase 1 Qualification (`EventQualificationService`) from Phase 2 Delivery inside `NotificationPipelineEngine.processCreatedNotifications()`, skipping heavy template rendering and RabbitMQ allocation for suppressed notifications (`CREATED -> DND | CAPPED | QUIET`).
+- Implemented Slack-style `NotificationBudgetService` (`DAILY_NOTIFICATION_BUDGET=15` units/user/day; `CRITICAL=0` / regulatory `0`, `HIGH=3`, `MEDIUM=2`, `LOW=1`) converting over-budget `MEDIUM` and `LOW` notifications into queued digests instead of dropping them.
+- Added `AnalyticsService.getSuppressedNotificationsReport()` + `GET /api/v1/analytics/suppressed` separating `notified_count`, `delivered_count`, `suppressed_count`, `digest_converted_count`, and over-notification `hotspots`.
+- Added `classification` & `review_status` (`APPROVED | PENDING_REVIEW`) governance checks in `TemplateRegistry`/`TemplateEngine`, plus `ComplianceAuditService.checkForViolationsAndSelfReport()` triggering `CRITICAL` `DNDViolationDetected` alerts.
+- Added `docs/case-studies/fintech-comparative-analysis.md`, `tests/unit/antiPatternsAudit.test.ts` (all 8 Section C7.2 anti-patterns), `tests/unit/partCPhase2.test.ts`, and `tests/integration/partCPhase2.test.ts`.
+
+## [2.3.0] - Part C Phase 1 (Fintech Case-Study Hardening)
+- Added `WhatsAppTierManager` (default Tier 2 = 10,000 unique users/day, 80 msg/s, Tiers 1–4 configurable in `.env`) with template quality monitoring and automatic SMS/Push fallback.
+- Built `BackpressureController` (`LOW`-first load shedding, 100% `CRITICAL`/`HIGH` retention) and manual human-call escalation queue for exhausted margin calls.
+- Added Redis `UserFeatureStore` (`<2ms` lookup + incremental engagement feedback) and Groww `MKTX-004` 3-archetype routing simulation (`active_trader -> push`, `passive_sip_investor -> email digest`, `dormant_user -> whatsapp`).
+- Added Zerodha 150K peak order simulation + `tests/load/k6-zerodha-150k.js` tracking throughput, P95/P99 latency, queue depth, consumer lag, retry rate, and DLQ counts.
+
 ## [2.2.0] - Part B Phase 2 (Resilience, Business Impact, Bonus Features & Scorecard)
 - Hardened PostgreSQL pool-exhaustion handling (`acquireConnectionTimeout: 5000`, `503 Retry-After`) and Kafka `TransientError` wrapping; added `docs/resilience-playbook.md`.
 - Built `BusinessImpactService` (`GET /api/v1/analytics/business-impact`) and `docs/business-impact-report.md` quantifying opt-out reduction, SMS cost savings, and zero DND violations.
