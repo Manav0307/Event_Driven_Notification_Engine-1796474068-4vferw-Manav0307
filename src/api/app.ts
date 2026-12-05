@@ -3,7 +3,9 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { Knex } from 'knex';
 import type Redis from 'ioredis';
+import type { AbTestingService } from '../analytics/abTestingService';
 import type { AnalyticsService } from '../analytics/analyticsService';
+import type { BusinessImpactService } from '../analytics/businessImpactService';
 import type { ComplianceAuditService } from '../compliance/auditService';
 import type { PrivacyAndRetentionService } from '../compliance/privacyService';
 import type { CircuitBreakerManager } from '../delivery/circuit-breaker/circuitBreaker';
@@ -13,6 +15,7 @@ import type { RetryAndDlqService } from '../delivery/retry/retryService';
 import type { EventDeduplicator } from '../events/deduplication';
 import type { NotificationPipelineEngine } from '../notifications/engine/enrichmentPipeline';
 import { metricsService } from '../observability/metrics';
+import { DASHBOARD_HTML } from '../observability/metricsStream';
 import type { PreferenceService } from '../preferences/preferenceService';
 import { AuthService } from './middleware/authMiddleware';
 import { globalErrorHandler } from './middleware/errorHandler';
@@ -31,6 +34,8 @@ export interface AppDependencies {
   pipeline: NotificationPipelineEngine;
   preferenceService: PreferenceService;
   analyticsService?: AnalyticsService;
+  abTestingService?: AbTestingService;
+  businessImpactService?: BusinessImpactService;
   complianceAuditService?: ComplianceAuditService;
   deduplicator?: EventDeduplicator;
   retryAndDlq?: RetryAndDlqService;
@@ -120,6 +125,10 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     return reply.header('Content-Type', metricsService.registry.contentType).send(text);
   });
 
+  app.get('/dashboard', async (_request, reply) => {
+    return reply.header('Content-Type', 'text/html; charset=utf-8').status(200).send(DASHBOARD_HTML);
+  });
+
   registerEventsRoutes(app, deps.pipeline, deps.authService, deps.rateLimiter);
   registerPreferencesRoutes(app, deps.preferenceService, deps.rateLimiter);
   registerNotificationsRoutes(app, deps.db);
@@ -131,6 +140,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
       deps.authService,
       deps.rateLimiter,
       deps.deduplicator,
+      deps.abTestingService,
+      deps.businessImpactService,
     );
   }
   if (deps.complianceAuditService) {

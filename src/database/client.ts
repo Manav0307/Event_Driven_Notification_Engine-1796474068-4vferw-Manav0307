@@ -18,7 +18,9 @@ export function getKnexConfig(): Knex.Config {
     pool: {
       min: env.DB_POOL_MIN,
       max: env.DB_POOL_MAX,
+      acquireTimeoutMillis: 5000,
     },
+    acquireConnectionTimeout: 5000,
     migrations: {
       directory: `${__dirname}/migrations`,
       extension: 'ts',
@@ -38,4 +40,14 @@ export async function closeDb(): Promise<void> {
     await dbInstance.destroy();
     dbInstance = null;
   }
+}
+
+export function isPoolExhaustedError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes('timeout acquiring a connection') ||
+    msg.includes('pool is probably full') ||
+    msg.includes('too many clients')
+  );
 }

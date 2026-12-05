@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.0] - Part B Phase 2 (Resilience, Business Impact, Bonus Features & Scorecard)
+- Hardened PostgreSQL pool-exhaustion handling (`acquireConnectionTimeout: 5000`, `503 Retry-After`) and Kafka `TransientError` wrapping; added `docs/resilience-playbook.md`.
+- Built `BusinessImpactService` (`GET /api/v1/analytics/business-impact`) and `docs/business-impact-report.md` quantifying opt-out reduction, SMS cost savings, and zero DND violations.
+- Implemented all 4 Bonus Challenges: Template A/B statistical significance (`GET /api/v1/analytics/ab-tests`), Notification Preview API (`POST /api/v1/notifications/preview`), Intelligent `SendTimeOptimiser`, and Real-Time WebSocket Metrics Dashboard (`GET /dashboard` + `/metrics-stream`).
+- Added failure-injection resilience tests, bonus/impact integration tests, OWASP Top 10 security tests, and `docs/Part_B_Scorecard.md`.
+
 ## [2.1.0] - Part B Phase 1 (Simulation Datasets & The 5 Architecture Challenges)
 - Rebranded simulation environment to **Zetheta Wealth** and added native `REGX-005` emergency translations for all 5 languages (`en`, `hi`, `mr`, `ta`, `te`).
 - Built deterministic streaming dataset generators (`src/simulation/datasetGenerator.ts`) and loader (`src/simulation/datasetLoader.ts`), committing sample CSVs in `data/simulation/samples/` while gitignoring full 100K+ local CSVs in `data/simulation/full/`.

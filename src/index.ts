@@ -22,9 +22,12 @@ import {
 } from './delivery/circuit-breaker/circuitBreaker';
 import { RetryAndDlqService } from './delivery/retry/retryService';
 import { DeliveryOrchestrator } from './delivery/deliveryOrchestrator';
+import { AbTestingService } from './analytics/abTestingService';
 import { AnalyticsService } from './analytics/analyticsService';
+import { BusinessImpactService } from './analytics/businessImpactService';
 import { AlertingService } from './observability/alerting';
 import { metricsService } from './observability/metrics';
+import { startLiveMetricsStream } from './observability/metricsStream';
 import { AuthService } from './api/middleware/authMiddleware';
 import { SlidingWindowRateLimiter } from './api/middleware/rateLimiter';
 import { buildApp } from './api/app';
@@ -78,6 +81,8 @@ async function bootstrap(): Promise<void> {
     },
   );
   const analyticsService = new AnalyticsService(db, redis);
+  const abTestingService = new AbTestingService(db);
+  const businessImpactService = new BusinessImpactService(db, analyticsService, dndService);
   const authService = new AuthService(redis);
   const rateLimiter = new SlidingWindowRateLimiter(redis);
 
@@ -148,6 +153,8 @@ async function bootstrap(): Promise<void> {
     pipeline,
     preferenceService,
     analyticsService,
+    abTestingService,
+    businessImpactService,
     complianceAuditService,
     deduplicator,
     retryAndDlq,
@@ -186,16 +193,23 @@ async function bootstrap(): Promise<void> {
     }
   });
   providerRegistry.inAppProvider.attachSocketServer(io);
+  const metricsStreamTimer = startLiveMetricsStream(io, {
+    analyticsService,
+    circuitBreakers,
+    deduplicator,
+    alerting,
+  });
 
   await app.listen({ port: env.PORT, host: '0.0.0.0' });
   logger.info(
     { port: env.PORT, providers: providerRegistry.getStatusSummary() },
-    'Notification Engine (Phase 1 + Phase 2) started',
+    'Zetheta Wealth Notification Engine started',
   );
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'Graceful shutdown initiated');
     clearInterval(retryInterval);
+    clearInterval(metricsStreamTimer);
     io.close();
     await app.close();
     await kafkaBus.disconnect();

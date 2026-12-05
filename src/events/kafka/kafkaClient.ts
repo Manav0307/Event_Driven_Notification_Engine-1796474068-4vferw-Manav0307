@@ -1,5 +1,6 @@
 import { Consumer, EachMessagePayload, Kafka, logLevel, Producer } from 'kafkajs';
 import { getEnv } from '../../config/env';
+import { TransientError } from '../../utils/errors';
 import { logger } from '../../utils/logger';
 
 export const KAFKA_TOPICS = {
@@ -78,19 +79,25 @@ export class KafkaEventBus implements EventBusPublisher {
     if (!this.producer) {
       await this.connectProducer();
     }
-    await this.producer!.send({
-      topic: params.topic,
-      acks: -1,
-      messages: [
-        {
-          key: params.partitionKey,
-          value: JSON.stringify(params.payload),
-          headers: {
-            'x-correlation-id': params.correlationId,
+    try {
+      await this.producer!.send({
+        topic: params.topic,
+        acks: -1,
+        messages: [
+          {
+            key: params.partitionKey,
+            value: JSON.stringify(params.payload),
+            headers: {
+              'x-correlation-id': params.correlationId,
+            },
           },
-        },
-      ],
-    });
+        ],
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      logger.error({ err: msg, topic: params.topic }, 'Kafka publish failed; wrapping as TransientError');
+      throw new TransientError(`Kafka broker publish failed: ${msg}`, 'KAFKA_UNAVAILABLE');
+    }
   }
 
   public async startConsumer(params: {

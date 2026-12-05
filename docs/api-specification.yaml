@@ -158,6 +158,34 @@ paths:
       responses:
         "200":
           description: Audit report generated
+  /api/v1/analytics/ab-tests:
+    get:
+      summary: Get template A/B test z-score & p-value statistical significance
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: A/B evaluation report
+  /api/v1/analytics/business-impact:
+    get:
+      summary: Get Zetheta Wealth legacy vs. new engine KPI & ROI scorecard
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Business impact report
+  /api/v1/notifications/preview:
+    post:
+      summary: Preview rendered multi-channel notification without persisting or sending
+      responses:
+        "200":
+          description: Rendered previews
+  /dashboard:
+    get:
+      summary: Interactive real-time WebSocket metrics dashboard UI
+      responses:
+        "200":
+          description: HTML dashboard page
   /api/v1/dlq:
     get:
       summary: List Dead Letter Queue entries
